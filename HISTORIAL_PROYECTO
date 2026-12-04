@@ -119,24 +119,23 @@ Pendiente de escribir: el sketch final que lee el acelerómetro, calcula la pend
 - Apagar siempre antes de conectar o desconectar el motor.
 
 
-## 10. Pendientes sugeridos (candidatos a issues de GitHub)
+## 9. Pendientes sugeridos 
 
-1. Diagnosticar por qué el motor no gira y documentar la solución.
-2. Obtener la curva de torque contra velocidad del 57BYGH420-2 y decidir si sirve como actuador de la demostración.
-3. Escribir el sketch de asistencia (acelerómetro más motor) con los requisitos de la sección 6.
-4. Diseñar y construir la transmisión mecánica motor-rueda (correa, cadena o engranajes), con giro libre cuando no hay asistencia.
-5. Agregar protecciones de hardware: fusible, interruptor general y corte de emergencia.
-6. Medir y verificar las estimaciones de la sección 7.
-7. Si se conecta ENABLE y se usa microstepping, pasar a la variante con ENABLE y generar STEP con el Timer1.
-8. Actualizar o archivar las páginas HTML de `docs/` para que reflejen el montaje real.
 
-## 11. Contenido del paquete
+1. Obtener la curva de torque contra velocidad del 57BYGH420-2 y decidir si sirve como actuador de la demostración.
+2. Escribir el sketch de asistencia (acelerómetro más motor) con los requisitos de la sección 6.
+3. Diseñar y construir la transmisión mecánica motor-rueda (correa, cadena o engranajes), con giro libre cuando no hay asistencia.
+4. Agregar protecciones de hardware: fusible, interruptor general y corte de emergencia.
+5. Medir y verificar las estimaciones de la sección 7.
+6. Si se conecta ENABLE y se usa microstepping, pasar a la variante con ENABLE y generar STEP con el Timer1.
+7. Actualizar o archivar las páginas HTML de `docs/` para que reflejen el montaje real.
+
+## 10. Contenido del paquete
 
 ```
 proyecto-asistencia-rampas/
 ├── README.md                          borrador del README del repositorio
-├── CONTEXTO_PARA_CLAUDE_CODE.md       este documento
-├── PROMPT_PARA_CLAUDE_CODE.md         prompt listo para pegar
+├── Historial_proyecto.md              este documento
 ├── firmware/
 │   ├── prueba_motor_simple/                       sketch actual (STEP y DIR, paso completo)
 │   ├── prueba_motor_A4988_con_enable/             variante con ENABLE, 1/4 de micropaso y STOP
@@ -153,13 +152,8 @@ proyecto-asistencia-rampas/
         └── Puesta_en_marcha_SPIN05_Arduino.zip    guía y firmware para grabar las placas MM32SPIN05PF
 ```
 
-Las páginas HTML son fragmentos autónomos (con `<title>`, estilos y contenido, sin etiquetas `html`/`head`/`body`). Los navegadores las abren bien. Usan una paleta verde (#009C46, #007534) sobre blanco. Las páginas se publicaron además como artefactos privados de claude.ai, cuyos enlaces solo abre el autor:
-- https://claude.ai/artifact/9ETGATMmp93zMVyKdLxYBV (esquema vigente)
-- https://claude.ai/artifact/FNymuLHiSU9xf47Z4rtbFR (versión anterior con ENABLE)
-- https://claude.ai/artifact/PVdudF2GKjBd54BRraEtE8 (etapa de hoverboard)
-- https://claude.ai/artifact/P5vme3jDc5wng8z5Vxa59B (driver casero)
 
-## 12. Fuentes consultadas
+## 11. Fuentes consultadas
 
 - Pololu, A4988: https://www.pololu.com/product/1182
 - Pololu, DRV8825: https://www.pololu.com/product/2133
@@ -172,9 +166,8 @@ Las páginas HTML son fragmentos autónomos (con `<title>`, estilos y contenido,
 - Etapa de driver casero y alternativas (datasheets de IR2104, IRFZ44N, BTS7960/IBT-2, L6234, DRV8313, DRV8301/8305, ACS712): ver las fuentes dentro de `docs/legacy/driver-trifasico-casero.html`.
 - Guías de problemas de subida: https://support.arduino.cc/hc/en-us/articles/4403365313810-Upload-errors y hilos del foro de Arduino sobre "Hung on uploading".
 
-## 13. Cosas no verificadas (no las presentes como hechos)
+## 12. Cosas no verificadas
 
-- Los sketches de prueba no se han compilado con el core de Arduino. Solo se revisó la sintaxis con stubs.
 - Pares de bobinas del motor, voltaje real de VREF y estado del potenciómetro del A4988.
 - Polaridad de ENABLE: el diagrama de Pololu la sugiere activa en bajo, pero no se ha probado en el hardware.
 - Orden exacto de los pines del módulo A4988 del autor (el diagrama de Pololu y los módulos tipo Pololu coinciden; si el módulo tiene otra serigrafía, leer la placa).
@@ -182,20 +175,3 @@ Las páginas HTML son fragmentos autónomos (con `<title>`, estilos y contenido,
 - Los límites de corriente del Arduino citados de memoria.
 - Un valor de torque del hoverboard tomado de una sola ficha de venta.
 
-## 14. Instrucciones para Claude Code
-
-Tarea: crear el repositorio de GitHub del proyecto con este paquete como base.
-
-1. Nombre sugerido del repositorio: `asistencia-rampas-silla`. Confirma el nombre con el autor.
-2. Estructura: la del paquete (sección 11). Mantén `docs/legacy/` y `firmware/legacy_hoverboard_MM32/` claramente marcados como archivo histórico, sin borrarlos.
-3. Agrega un `.gitignore` para Arduino y para archivos de compilación, y `.gitattributes` para tratar los .png, .jpg y .zip como binarios.
-4. Revisa y completa `README.md`. Mantén el español. Inclúyele el estado real (demostración en banco, motor sin mover aún), las limitaciones de la sección 7 y los avisos de seguridad de la sección 8.
-5. Verifica los sketches. Si hay `arduino-cli` disponible: `arduino-cli compile --fqbn arduino:avr:uno firmware/prueba_motor_simple`. Informa del resultado real. No declares que compilan si no lo comprobaste.
-6. Licencia: no elijas una por tu cuenta. Pregunta al autor (el proyecto es universitario, puede haber normas de la institución). Ten en cuenta que `docs/legacy/Puesta_en_marcha_SPIN05_Arduino.zip` incluye firmware de terceros con licencia MIT y su archivo de licencia. Si algún día se usa la biblioteca VescUart (GPL-3.0), eso condiciona la licencia del código que la use.
-7. Crea issues a partir de la sección 10.
-8. Si propones GitHub Actions, que compile los sketches con arduino/compile-sketches y nada más.
-9. No incluyas datos personales de nadie. El autor decide si su nombre figura en el README.
-10. No inventes especificaciones. Si falta un dato, déjalo marcado como "por verificar" con su fuente, como en este documento.
-11. Cuando documentes cifras, conserva el origen (datasheet, página del fabricante, estimación propia).
-12. Haz commits pequeños y con mensajes en español claros. Antes de publicar, muestra al autor el árbol del repositorio y el README.
-13. El repositorio puede ser público o privado: pregúntalo antes de publicar.
