@@ -1,0 +1,427 @@
+<title>Driver Trifásico Casero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cuaderno de laboratorio. Columna única ~1040px; láminas con borde fino para los esquemáticos, tablas técnicas debajo. Paleta BALIO (verde #009C46 sobre blanco). */
+:root{
+  --bg:#FFFFFF; --panel:#F5F8F6; --ink:#16201B; --muted:#5A6A61; --line:#D5DED8;
+  --accent:#009C46; --accent-2:#007534; --pow:#C2410C; --warn:#B45309; --crit:#B91C1C; --ok:#009C46;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1411; --panel:#151E19; --ink:#E4ECE7; --muted:#97A89E; --line:#2A3830;
+  --accent:#2FC06E; --accent-2:#5AD38E; --pow:#F08A4B; --warn:#F2B04A; --crit:#F87171; --ok:#2FC06E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --panel:#151E19; --ink:#E4ECE7; --muted:#97A89E; --line:#2A3830;
+  --accent:#2FC06E; --accent-2:#5AD38E; --pow:#F08A4B; --warn:#F2B04A; --crit:#F87171; --ok:#2FC06E; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700}
+h2{font-size:24px;font-weight:600}
+h3{font-size:17px;font-weight:600}
+p{margin:0;max-width:70ch}
+code{font-family:var(--f-mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:12px;border-bottom:2px solid var(--accent);padding-bottom:22px}
+.lede{color:var(--muted);font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.sheet{border:1px solid var(--line);border-radius:4px;background:var(--panel);overflow-x:auto}
+.sheet svg{display:block;min-width:860px;width:100%;height:auto}
+svg text{font-family:var(--f-mono);fill:var(--ink)}
+.w{stroke:var(--ink);stroke-width:1.6;fill:none}
+.pw{stroke:var(--pow);stroke-width:3;fill:none}
+.leg{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 4}
+.blk{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.blk-a{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+.lbl{font-size:12px}.sm{font-size:10.5px;fill:var(--muted)}.tt{font-size:13px;font-weight:500}
+.dot{fill:var(--ink)}.pdot{fill:var(--pow)}.pin{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+.ar{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:680px}
+th{background:var(--accent);color:#fff;text-align:left;font-weight:500;padding:8px 10px;font-family:var(--f-display);font-size:14px;letter-spacing:.02em}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.m{font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.tag{font-family:var(--f-mono);font-size:11.5px;padding:1px 6px;border-radius:3px;border:1px solid;white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--warn)}.tag.bad{color:var(--crit)}
+.note{font-size:13.5px;border-left:3px solid var(--warn);padding:6px 10px;background:var(--panel);max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols>div{min-width:0;display:flex;flex-direction:column;gap:10px}
+ol.check{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:76ch}
+.src{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.src a{color:var(--accent-2)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Prototipo 1 · plan B sin controlador comercial</span>
+  <h1>Driver trifásico casero para la rueda del hoverboard</h1>
+  <p class="lede">Tres chips IR2104 manejan seis MOSFET, y el Arduino conmuta las tres fases del motor leyendo sus sensores hall. Controla velocidad por PWM, no torque. Es un diseño sin construir ni simular: cada cifra lleva su fuente o dice que es estimación.</p>
+  <div class="meta"><span class="chip">Batería o fuente de 12 V</span><span class="chip">Arduino Uno</span><span class="chip">3 × IR2104</span><span class="chip">6 × IRFZ44N</span><span class="chip">Hall de la rueda</span></div>
+</header>
+
+<section>
+  <h2>Esquemático del sistema</h2>
+  <p>Potencia arriba (12 V, fusible, relé de corte, sensor de corriente y condensador de bus), tres piernas en el centro y el motor a la derecha. El Arduino está abajo. Las etiquetas con el mismo nombre están conectadas entre sí.</p>
+  <div class="sheet" role="img" aria-label="Esquemático del sistema: potencia, tres piernas con IR2104 y MOSFET, motor y Arduino">
+  <svg viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+    <!-- cadena de potencia -->
+    <rect class="blk" x="48" y="34" width="104" height="56"/>
+    <text class="tt" x="100" y="58" text-anchor="middle">Batería 12 V</text>
+    <text class="sm" x="100" y="76" text-anchor="middle">o fuente de banco</text>
+    <path class="pw" d="M152,62 H180"/>
+    <rect class="blk" x="180" y="48" width="56" height="28"/>
+    <text class="lbl" x="208" y="40" text-anchor="middle">F1 15 A</text>
+    <path class="pw" d="M236,62 H290"/>
+    <rect class="blk-a" x="290" y="34" width="110" height="56"/>
+    <text class="tt" x="345" y="58" text-anchor="middle">K1 relé</text>
+    <text class="sm" x="345" y="76" text-anchor="middle">contacto ≥ 30 A</text>
+    <text class="sm" x="345" y="108" text-anchor="middle">bobina: ARM → E-STOP (NC)</text>
+    <path class="pw" d="M400,62 H424"/>
+    <rect class="blk" x="424" y="34" width="116" height="56"/>
+    <text class="tt" x="482" y="58" text-anchor="middle">ACS712 30 A</text>
+    <text class="sm" x="482" y="76" text-anchor="middle">sensor de corriente</text>
+    <path class="w" d="M482,90 V98"/>
+    <text class="lbl" x="482" y="112" text-anchor="middle">I_SENS</text>
+    <path class="pw" d="M540,62 H580 V130"/>
+    <!-- bus +12 V y GND -->
+    <path class="pw" d="M285,130 H768"/>
+    <text class="sm" x="598" y="122">+12 V BUS</text>
+    <path class="pw" d="M60,90 V470 H768"/>
+    <text class="sm" x="72" y="486">GND</text>
+    <!-- condensador de bus -->
+    <path class="pw" d="M768,130 V280 M768,300 V470"/>
+    <path class="w" d="M756,280 H780 M756,300 H780"/>
+    <text class="lbl" x="768" y="270" text-anchor="middle">C1</text>
+    <text class="sm" x="768" y="318" text-anchor="middle">2×1000 µF</text>
+    <circle class="pdot" cx="768" cy="130" r="3.5"/><circle class="pdot" cx="768" cy="470" r="3.5"/>
+
+    <!-- piernas -->
+    <g>
+      <rect class="leg" x="165" y="150" width="170" height="290"/>
+      <text class="tt" x="250" y="168" text-anchor="middle">PIERNA A</text>
+      <rect class="blk" x="172" y="182" width="56" height="214"/>
+      <text class="lbl" x="200" y="286" text-anchor="middle">U1</text>
+      <text class="sm" x="200" y="300" text-anchor="middle">IR2104</text>
+      <path class="w" d="M152,215 H172"/><text class="lbl" x="148" y="219" text-anchor="end">IN_A</text>
+      <path class="w" d="M152,255 H172"/><text class="lbl" x="148" y="259" text-anchor="end">SD_A</text>
+      <rect class="blk" x="250" y="182" width="70" height="64"/>
+      <text class="lbl" x="285" y="206" text-anchor="middle">Q1</text><text class="sm" x="285" y="222" text-anchor="middle">IRFZ44N</text><text class="sm" x="285" y="236" text-anchor="middle">alto</text>
+      <rect class="blk" x="250" y="330" width="70" height="64"/>
+      <text class="lbl" x="285" y="354" text-anchor="middle">Q2</text><text class="sm" x="285" y="370" text-anchor="middle">IRFZ44N</text><text class="sm" x="285" y="384" text-anchor="middle">bajo</text>
+      <path class="pw" d="M285,130 V182"/><circle class="pdot" cx="285" cy="130" r="3.5"/>
+      <path class="pw" d="M285,246 V330"/>
+      <path class="pw" d="M285,394 V470"/><circle class="pdot" cx="285" cy="470" r="3.5"/>
+      <circle class="pdot" cx="285" cy="292" r="3.5"/>
+      <path class="w" d="M285,292 H228"/><text class="sm" x="236" y="286">VS</text>
+      <path class="w" d="M228,214 H250"/><text class="sm" x="239" y="209" text-anchor="middle">HO</text>
+      <path class="w" d="M228,362 H250"/><text class="sm" x="239" y="357" text-anchor="middle">LO</text>
+      <path class="pw" d="M285,292 H322"/><circle class="pin" cx="326" cy="292" r="4"/><text class="lbl" x="304" y="282" text-anchor="middle">U</text>
+    </g>
+    <g>
+      <rect class="leg" x="365" y="150" width="170" height="290"/>
+      <text class="tt" x="450" y="168" text-anchor="middle">PIERNA B</text>
+      <rect class="blk" x="372" y="182" width="56" height="214"/>
+      <text class="lbl" x="400" y="286" text-anchor="middle">U2</text>
+      <text class="sm" x="400" y="300" text-anchor="middle">IR2104</text>
+      <path class="w" d="M352,215 H372"/><text class="lbl" x="348" y="219" text-anchor="end">IN_B</text>
+      <path class="w" d="M352,255 H372"/><text class="lbl" x="348" y="259" text-anchor="end">SD_B</text>
+      <rect class="blk" x="450" y="182" width="70" height="64"/>
+      <text class="lbl" x="485" y="206" text-anchor="middle">Q3</text><text class="sm" x="485" y="222" text-anchor="middle">IRFZ44N</text><text class="sm" x="485" y="236" text-anchor="middle">alto</text>
+      <rect class="blk" x="450" y="330" width="70" height="64"/>
+      <text class="lbl" x="485" y="354" text-anchor="middle">Q4</text><text class="sm" x="485" y="370" text-anchor="middle">IRFZ44N</text><text class="sm" x="485" y="384" text-anchor="middle">bajo</text>
+      <path class="pw" d="M485,130 V182"/><circle class="pdot" cx="485" cy="130" r="3.5"/>
+      <path class="pw" d="M485,246 V330"/>
+      <path class="pw" d="M485,394 V470"/><circle class="pdot" cx="485" cy="470" r="3.5"/>
+      <circle class="pdot" cx="485" cy="292" r="3.5"/>
+      <path class="w" d="M485,292 H428"/><text class="sm" x="436" y="286">VS</text>
+      <path class="w" d="M428,214 H450"/><text class="sm" x="439" y="209" text-anchor="middle">HO</text>
+      <path class="w" d="M428,362 H450"/><text class="sm" x="439" y="357" text-anchor="middle">LO</text>
+      <path class="pw" d="M485,292 H522"/><circle class="pin" cx="526" cy="292" r="4"/><text class="lbl" x="504" y="282" text-anchor="middle">V</text>
+    </g>
+    <g>
+      <rect class="leg" x="565" y="150" width="170" height="290"/>
+      <text class="tt" x="650" y="168" text-anchor="middle">PIERNA C</text>
+      <rect class="blk" x="572" y="182" width="56" height="214"/>
+      <text class="lbl" x="600" y="286" text-anchor="middle">U3</text>
+      <text class="sm" x="600" y="300" text-anchor="middle">IR2104</text>
+      <path class="w" d="M552,215 H572"/><text class="lbl" x="548" y="219" text-anchor="end">IN_C</text>
+      <path class="w" d="M552,255 H572"/><text class="lbl" x="548" y="259" text-anchor="end">SD_C</text>
+      <rect class="blk" x="650" y="182" width="70" height="64"/>
+      <text class="lbl" x="685" y="206" text-anchor="middle">Q5</text><text class="sm" x="685" y="222" text-anchor="middle">IRFZ44N</text><text class="sm" x="685" y="236" text-anchor="middle">alto</text>
+      <rect class="blk" x="650" y="330" width="70" height="64"/>
+      <text class="lbl" x="685" y="354" text-anchor="middle">Q6</text><text class="sm" x="685" y="370" text-anchor="middle">IRFZ44N</text><text class="sm" x="685" y="384" text-anchor="middle">bajo</text>
+      <path class="pw" d="M685,130 V182"/><circle class="pdot" cx="685" cy="130" r="3.5"/>
+      <path class="pw" d="M685,246 V330"/>
+      <path class="pw" d="M685,394 V470"/><circle class="pdot" cx="685" cy="470" r="3.5"/>
+      <circle class="pdot" cx="685" cy="292" r="3.5"/>
+      <path class="w" d="M685,292 H628"/><text class="sm" x="636" y="286">VS</text>
+      <path class="w" d="M628,214 H650"/><text class="sm" x="639" y="209" text-anchor="middle">HO</text>
+      <path class="w" d="M628,362 H650"/><text class="sm" x="639" y="357" text-anchor="middle">LO</text>
+      <path class="pw" d="M685,292 H722"/><circle class="pin" cx="726" cy="292" r="4"/><text class="lbl" x="704" y="282" text-anchor="middle">W</text>
+    </g>
+
+    <!-- motor -->
+    <rect class="blk-a" x="812" y="150" width="180" height="290"/>
+    <text class="tt" x="902" y="172" text-anchor="middle">Motor BLDC</text>
+    <text class="sm" x="902" y="188" text-anchor="middle">rueda de hoverboard</text>
+    <circle class="pin" cx="812" cy="220" r="4"/><text class="lbl" x="826" y="224">U</text>
+    <circle class="pin" cx="812" cy="250" r="4"/><text class="lbl" x="826" y="254">V</text>
+    <circle class="pin" cx="812" cy="280" r="4"/><text class="lbl" x="826" y="284">W</text>
+    <text class="sm" x="826" y="318">sensores hall (5 cables finos)</text>
+    <circle class="pin" cx="812" cy="336" r="4"/><text class="lbl" x="826" y="340">HALL_A</text>
+    <circle class="pin" cx="812" cy="356" r="4"/><text class="lbl" x="826" y="360">HALL_B</text>
+    <circle class="pin" cx="812" cy="376" r="4"/><text class="lbl" x="826" y="380">HALL_C</text>
+    <circle class="pin" cx="812" cy="396" r="4"/><text class="lbl" x="826" y="400">+5V</text>
+    <circle class="pin" cx="812" cy="416" r="4"/><text class="lbl" x="826" y="420">GND</text>
+
+    <!-- Arduino -->
+    <rect class="blk-a" x="40" y="516" width="952" height="170"/>
+    <text class="tt" x="56" y="538">Arduino Uno</text>
+    <text class="sm" x="56" y="558">Hacia las piernas</text>
+    <text class="lbl" x="56" y="578">D9  → IN_A</text>
+    <text class="lbl" x="56" y="596">D10 → IN_B</text>
+    <text class="lbl" x="56" y="614">D11 → IN_C</text>
+    <text class="lbl" x="56" y="632">D4  → SD_A</text>
+    <text class="lbl" x="56" y="650">D7  → SD_B</text>
+    <text class="lbl" x="56" y="668">D8  → SD_C</text>
+    <text class="sm" x="350" y="558">Desde el motor y el sensor de corriente</text>
+    <text class="lbl" x="350" y="578">D2  ← HALL_A</text>
+    <text class="lbl" x="350" y="596">D3  ← HALL_B</text>
+    <text class="lbl" x="350" y="614">D5  ← HALL_C</text>
+    <text class="lbl" x="350" y="632">A1  ← I_SENS</text>
+    <text class="sm" x="350" y="652">hall: pull-up 4,7 kΩ a +5 V y 22 nF a GND</text>
+    <text class="sm" x="350" y="668">I_SENS: divisor 10 kΩ / 20 kΩ</text>
+    <text class="sm" x="700" y="558">Pendiente y mando</text>
+    <text class="lbl" x="700" y="578">A0  ← ADXL335 X</text>
+    <text class="lbl" x="700" y="596">A2  ← ADXL335 Z</text>
+    <text class="lbl" x="700" y="614">D12 ← STOP (NC)</text>
+    <text class="lbl" x="700" y="632">D13 → LED</text>
+    <text class="lbl" x="700" y="650">5V  → ACS712 y hall</text>
+    <text class="lbl" x="700" y="668">GND ↔ GND de potencia</text>
+  </svg>
+  </div>
+  <div class="legend"><span><i style="border-color:var(--pow)"></i>potencia</span><span><i style="border-color:var(--ink);border-top-width:2px"></i>señal</span><span><i style="border-top:2px dashed var(--muted)"></i>una pierna (ver detalle)</span></div>
+</section>
+
+<section>
+  <h2>Detalle de una pierna</h2>
+  <p>Se repite tres veces. Cada pierna tiene dos pines del Arduino: IN decide si conduce el MOSFET alto o el bajo, y SD apaga la pierna entera. El IR2104 mete un tiempo muerto de 520 ns entre un MOSFET y el otro, así que no pueden conducir a la vez.</p>
+  <div class="sheet" role="img" aria-label="Detalle de una pierna: IR2104, dos MOSFET, bootstrap, resistencias de compuerta y de bajada">
+  <svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="nm">
+        <path class="w" d="M0,60 H16 M16,40 V80 M24,32 V46 M24,53 V67 M24,74 V88 M24,39 H44 V0 M24,81 H44 V120 M24,60 H44 M44,60 V81"/>
+        <polygon class="ar" points="24,60 31,56 31,64"/>
+      </g>
+      <g id="gnd"><path class="w" d="M0,0 V6 M-9,6 H9 M-6,10 H6 M-3,14 H3"/></g>
+    </defs>
+    <!-- riel +12 V -->
+    <path class="pw" d="M215,70 H700"/>
+    <text class="lbl" x="222" y="62">+12 V (bus)</text>
+    <circle class="pdot" cx="215" cy="70" r="3.5"/>
+    <!-- IR2104 -->
+    <text class="tt" x="350" y="106" text-anchor="middle">U1 IR2104 (DIP-8)</text>
+    <rect class="blk-a" x="270" y="118" width="160" height="222"/>
+    <text class="lbl" x="278" y="149">1 VCC</text><text class="lbl" x="278" y="199">2 IN</text><text class="lbl" x="278" y="259">3 SD</text><text class="lbl" x="278" y="309">4 COM</text>
+    <text class="lbl" x="422" y="149" text-anchor="end">8 VB</text><text class="lbl" x="422" y="199" text-anchor="end">7 HO</text><text class="lbl" x="422" y="259" text-anchor="end">6 VS</text><text class="lbl" x="422" y="309" text-anchor="end">5 LO</text>
+    <!-- VCC y desacople -->
+    <path class="pw" d="M215,70 V145"/><path class="w" d="M215,145 H270"/>
+    <circle class="dot" cx="215" cy="105" r="3"/>
+    <path class="w" d="M215,105 H198 M185,105 H168 V128"/>
+    <path class="w" d="M193,95 V115 M185,95 V115"/>
+    <use href="#gnd" x="168" y="128"/>
+    <text class="sm" x="160" y="90" text-anchor="end">C3 10 µF ∥ 100 nF</text>
+    <!-- COM -->
+    <path class="w" d="M270,305 H215 V330"/><use href="#gnd" x="215" y="330"/>
+    <!-- IN, SD -->
+    <path class="w" d="M125,195 H270"/><text class="lbl" x="118" y="199" text-anchor="end">IN_A</text>
+    <path class="w" d="M125,255 H270"/><text class="lbl" x="118" y="259" text-anchor="end">SD_A</text>
+    <circle class="dot" cx="180" cy="255" r="3"/>
+    <path class="w" d="M180,255 V272 M180,300 V312"/>
+    <rect class="blk" x="174" y="272" width="12" height="28"/>
+    <use href="#gnd" x="180" y="312"/>
+    <text class="sm" x="170" y="290" text-anchor="end">R5 10 kΩ</text>
+    <!-- bootstrap -->
+    <circle class="pdot" cx="480" cy="70" r="3.5"/>
+    <path class="pw" d="M480,70 V98"/>
+    <polygon class="ar" points="472,98 488,98 480,114"/>
+    <path class="w" d="M472,116 H488 M480,116 V145 M430,145 H480 M480,145 V212 M470,216 H490 M470,224 H490 M480,224 V255"/>
+    <circle class="dot" cx="480" cy="145" r="3"/><circle class="dot" cx="480" cy="255" r="3"/>
+    <text class="sm" x="498" y="110">D1 UF4007</text>
+    <text class="sm" x="498" y="224">C2 1 µF</text>
+    <!-- HO con salto sobre el cable de C2 -->
+    <path class="w" d="M430,195 H474 A6,6 0 0 1 486,195 H540 V160 H548"/>
+    <rect class="blk" x="548" y="154" width="24" height="12"/>
+    <path class="w" d="M572,160 H600"/>
+    <text class="sm" x="560" y="146" text-anchor="middle">R1 22 Ω</text>
+    <circle class="dot" cx="580" cy="160" r="3"/>
+    <path class="w" d="M580,160 V190 M580,218 V255"/>
+    <rect class="blk" x="574" y="190" width="12" height="28"/>
+    <text class="sm" x="566" y="208" text-anchor="end">R3 10 kΩ</text>
+    <!-- LO -->
+    <path class="w" d="M430,305 H540 V350 H548"/>
+    <rect class="blk" x="548" y="344" width="24" height="12"/>
+    <path class="w" d="M572,350 H600"/>
+    <text class="sm" x="560" y="336" text-anchor="middle">R2 22 Ω</text>
+    <circle class="dot" cx="580" cy="350" r="3"/>
+    <path class="w" d="M580,350 V372 M580,400 V414"/>
+    <rect class="blk" x="574" y="372" width="12" height="28"/>
+    <use href="#gnd" x="580" y="414"/>
+    <text class="sm" x="566" y="392" text-anchor="end">R4 10 kΩ</text>
+    <!-- VS al nodo de fase -->
+    <path class="w" d="M430,255 H644"/>
+    <circle class="dot" cx="580" cy="255" r="3"/>
+    <!-- MOSFET -->
+    <path class="pw" d="M644,70 V100"/><circle class="pdot" cx="644" cy="70" r="3.5"/>
+    <use href="#nm" x="600" y="100"/>
+    <use href="#nm" x="600" y="290"/>
+    <path class="pw" d="M644,220 V290"/>
+    <circle class="pdot" cx="644" cy="255" r="3.5"/>
+    <path class="w" d="M644,410 V430"/><use href="#gnd" x="644" y="430"/>
+    <text class="lbl" x="668" y="150">Q1 IRFZ44N</text><text class="sm" x="668" y="164">MOSFET alto</text>
+    <text class="lbl" x="668" y="340">Q2 IRFZ44N</text><text class="sm" x="668" y="354">MOSFET bajo</text>
+    <!-- fase -->
+    <path class="pw" d="M644,255 H770"/><circle class="pin" cx="774" cy="255" r="4"/>
+    <text class="lbl" x="660" y="246">FASE A (U)</text>
+    <text class="sm" x="350" y="478" text-anchor="middle">Repetir para B (IN_B, SD_B) y C (IN_C, SD_C). Los GND están unidos al GND de potencia.</text>
+  </svg>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Estado de la pierna</th><th>IN</th><th>SD</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr><td>Arriba (recibe el PWM)</td><td class="m">PWM</td><td class="m">alto</td><td>El MOSFET alto conduce durante el PWM. En la pausa conduce el bajo de la misma pierna.</td></tr>
+      <tr><td>Abajo</td><td class="m">0</td><td class="m">alto</td><td>Conduce el MOSFET bajo.</td></tr>
+      <tr><td>Flotante</td><td class="m">cualquiera</td><td class="m">bajo</td><td>Los dos MOSFET apagados.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">La hoja de datos del IR2104 que pude leer no dice en el texto si SD apaga en alto o en bajo. Components101 y un hilo del foro SimpleFOC dicen que es activo en bajo (apaga cuando está en bajo), pero es información de segunda mano. Por eso la prueba 1 de más abajo comprueba esto con un multímetro antes de poner un solo MOSFET.</p>
+</section>
+
+<section>
+  <h2>Secuencia de conmutación</h2>
+  <p>Con sensores hall a 120°, los seis estados válidos aparecen siempre en este orden al girar: 100, 110, 010, 011, 001, 101 (HALL_A, HALL_B, HALL_C). A cada estado le corresponde un par de fases (una arriba, una abajo y una flotante), como en la secuencia de seis pasos de Microchip AN885.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Paso</th><th>Arriba</th><th>Abajo</th><th>Flotante</th></tr></thead>
+    <tbody>
+      <tr><td class="m">0</td><td>A</td><td>B</td><td>C</td></tr>
+      <tr><td class="m">1</td><td>A</td><td>C</td><td>B</td></tr>
+      <tr><td class="m">2</td><td>B</td><td>C</td><td>A</td></tr>
+      <tr><td class="m">3</td><td>B</td><td>A</td><td>C</td></tr>
+      <tr><td class="m">4</td><td>C</td><td>A</td><td>B</td></tr>
+      <tr><td class="m">5</td><td>C</td><td>B</td><td>A</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">No se sabe de antemano qué paso va con qué estado hall: depende de cómo estén cableados los hall y las fases de tu rueda. Hay 6 desfases posibles y 2 sentidos, o sea 12 combinaciones. El criterio práctico (empírico, no de una fuente formal) es que la combinación correcta gira suave, con menos corriente y más velocidad al mismo PWM. El sketch de prueba debe recorrerlas con la fuente en 1 a 2 A.</p>
+</section>
+
+<section>
+  <h2>Lista de piezas</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Cant.</th><th>Pieza</th><th>Datos</th><th>Verificación</th></tr></thead>
+    <tbody>
+      <tr><td class="m">6</td><td>MOSFET canal N, IRFZ44N (o equivalente)</td><td>55 V; 49 A a 25 °C y 35 A a 100 °C; RDS(on) ≤ 17,5 mΩ; Qg ≤ 63 nC; VGS(th) 2 a 4 V. Con disipador.</td><td><span class="tag ok">hoja leída</span> copia de terceros del PDF de IR</td></tr>
+      <tr><td class="m">3</td><td>IR2104 (DIP-8)</td><td>VCC 10 a 20 V; lógica 3 V (alto) y 0,8 V (bajo); tiempo muerto típico 520 ns; compuerta 130 mA y 270 mA mínimos</td><td><span class="tag ok">hoja leída</span> sin polaridad de SD</td></tr>
+      <tr><td class="m">3</td><td>D1 diodo rápido, p. ej. UF4007</td><td>Bootstrap, ≥ 50 V</td><td><span class="tag no">ejemplo mío</span></td></tr>
+      <tr><td class="m">3</td><td>C2 1 µF cerámico X7R, 25 V</td><td>Mínimo calculado 0,21 µF (Qg 63 nC, caída ≤ 0,3 V). Se usa 1 µF por margen.</td><td><span class="tag no">estimación</span></td></tr>
+      <tr><td class="m">6</td><td>R1, R2 22 Ω y R3, R4 10 kΩ</td><td>Resistencias de compuerta y de bajada de compuerta</td><td><span class="tag no">práctica común</span></td></tr>
+      <tr><td class="m">3</td><td>R5 10 kΩ</td><td>SD a GND: las piernas arrancan apagadas aunque el Arduino se reinicie</td><td><span class="tag no">práctica común</span></td></tr>
+      <tr><td class="m">3</td><td>C3 10 µF + 100 nF</td><td>Desacople de VCC de cada IR2104, junto al chip</td><td><span class="tag no">práctica común</span></td></tr>
+      <tr><td class="m">2</td><td>C1 1000 µF, 25 V, baja ESR</td><td>Condensador de bus, cerca de los MOSFET</td><td><span class="tag no">práctica común</span></td></tr>
+      <tr><td class="m">1</td><td>Módulo ACS712 30 A</td><td>66 mV/A; salida 2,5 V a 0 A con 5 V; 80 kHz; alimentación 4,5 a 5,5 V. La hoja lo marca "Not for New Design" (sustituto ACS723).</td><td><span class="tag ok">hoja leída</span> copia de terceros</td></tr>
+      <tr><td class="m">2+1</td><td>Divisor 10 kΩ / 20 kΩ + 100 nF</td><td>Baja la salida del ACS712 (máx. 4,5 V a 30 A) a 3,0 V para el ADC con AREF en 3,3 V</td><td><span class="tag no">cálculo mío</span></td></tr>
+      <tr><td class="m">3+3</td><td>Pull-up 4,7 kΩ a +5 V y 22 nF a GND en cada hall</td><td>El filtro de 22 nF lo recomienda la guía de ODrive para estas ruedas. No sé si los hall son de colector abierto, el pull-up no daña si no lo son.</td><td><span class="tag ok">22 nF: fuente</span> <span class="tag no">pull-up: mío</span></td></tr>
+      <tr><td class="m">1</td><td>F1 fusible de 15 A y portafusible</td><td>El mismo que el diseño anterior</td><td><span class="tag no">decisión de diseño</span></td></tr>
+      <tr><td class="m">1+2</td><td>K1 relé automotriz 12 V (contactos ≥ 30 A), pulsador de emergencia NC y interruptor ARM</td><td>Corte físico: ARM → E-STOP (NC) → bobina de K1</td><td><span class="tag no">decisión de diseño</span></td></tr>
+      <tr><td class="m">—</td><td>Cable de 2,5 mm² para potencia, placa perforada, disipadores, cables Dupont</td><td>Potencia corta y gruesa; las pistas de la placa se refuerzan con estaño o cable</td><td><span class="tag no">práctica común</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Pines del Arduino</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Pin</th><th>Red</th><th>Función</th></tr></thead>
+    <tbody>
+      <tr><td class="m">D9, D10, D11</td><td class="m">IN_A, IN_B, IN_C</td><td>PWM. D9 y D10 son del Timer1 y D11 del Timer2. Con ambos en fase correcta de 8 bits y sin divisor, el PWM es de unos 31,4 kHz (16 MHz ÷ 510).</td></tr>
+      <tr><td class="m">D4, D7, D8</td><td class="m">SD_A, SD_B, SD_C</td><td>Salidas digitales: alto = pierna activa, bajo = pierna flotante (a confirmar en la prueba 1).</td></tr>
+      <tr><td class="m">D2, D3, D5</td><td class="m">HALL_A, HALL_B, HALL_C</td><td>Entradas digitales de los hall.</td></tr>
+      <tr><td class="m">A1</td><td class="m">I_SENS</td><td>Corriente del bus, con el divisor 10 kΩ / 20 kΩ. Con AREF en 3,3 V quedan unas 14 cuentas por amperio y el cero cerca de la cuenta 517 (cálculo mío).</td></tr>
+      <tr><td class="m">A0, A2</td><td class="m">ADXL335 X, Z</td><td>Igual que el diseño anterior (AREF a 3,3 V).</td></tr>
+      <tr><td class="m">D12, D13</td><td class="m">STOP, LED</td><td>Pulsador de parada por software (NC a GND) y LED de estado.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Pérdidas y límites</h2>
+  <p>Estimación gruesa, con una corriente de motor de 10 A y 31,4 kHz. El IR2104 entrega al menos 130 mA para subir la compuerta y 270 mA para bajarla, y el IRFZ44N pide hasta 63 nC. Eso da tiempos de conmutación de unos 0,5 µs y 0,23 µs, y unas pérdidas de conmutación de 0,5 × 12 V × 10 A × 0,72 µs × 31,4 kHz ≈ 1,4 W por MOSFET. A eso se suma la conducción: con un RDS(on) de unos 30 mΩ en caliente, 10 A dejan unos 3 W en el MOSFET que conduce de forma continua. Resultado: varios watts por MOSFET, por lo que el disipador es obligatorio y el sketch debe limitar la corriente a 10 A, con un corte si el ACS712 pasa de ese valor. El fusible de 15 A y el límite de la fuente son la protección de respaldo.</p>
+</section>
+
+<section>
+  <h2>Antes de energizar</h2>
+  <ol class="check">
+    <li><strong>Prueba 1: un IR2104 solo, sin MOSFET.</strong> Alimenta VCC con 12 V y límite de 100 mA, une VS a COM con 10 kΩ y deja el diodo y C2 puestos. Con el Arduino, alterna IN a 1 Hz y mide con el multímetro HO respecto de VS y LO respecto de COM. Con SD en alto, HO y LO deben ser opuestos. Con SD en bajo, las dos deben quedar en 0 V. Si no es así, se invierte la lógica de SD en el sketch.</li>
+    <li><strong>Prueba 2: una pierna con una carga resistiva</strong> (por ejemplo una ampolleta de 12 V) entre la fase y GND, con el límite de la fuente en 1 A. Verifica que el PWM regula el brillo y que los MOSFET no se calientan.</li>
+    <li><strong>Prueba 3: las tres piernas sin motor.</strong> Fuente en 12 V y 0,5 A. El consumo en reposo debe ser de pocas decenas de miliamperios. Si sube, hay un cortocircuito o una compuerta mal cableada: apaga y revisa.</li>
+    <li><strong>Prueba 4: motor con la rueda en el aire.</strong> Fuente en 1 a 2 A, PWM muy bajo y el modo de prueba que recorre las 12 combinaciones de hall y fases.</li>
+    <li><strong>Prueba 5: subir el límite de corriente</strong> de a poco, siempre con la rueda en el aire y sin nadie sentado en la silla.</li>
+    <li><strong>Antes de probar con una persona:</strong> comprobar que el pulsador de emergencia corta de verdad la potencia con el motor girando.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Alternativas al IR2104 con MOSFET sueltos</h2>
+  <p>Si conseguir los componentes o armar la placa es un problema, estas son las opciones que investigué para el medio puente. Los datos salen de las páginas del fabricante, salvo lo que se marca como pendiente.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Opción</th><th>Datos</th><th>Cómo encaja con tu proyecto</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Módulos IBT-2 (chip BTS7960)</strong><br>2 módulos = 4 medios puentes, se usan 3</td><td>Alimentación del chip 5,5 a 27,5 V; "43 A" en el resumen del producto; ±40 A continuos con la caja a menos de 85 °C; PWM hasta 25 kHz. Cada medio puente tiene IN e INH: INH bajo apaga ambos, INH alto con IN alto conduce el alto y con IN bajo el bajo. Tiempo muerto automático, pendiente de subida ajustable, protección térmica y límite de corriente. El módulo IBT-2 declara 5 a 27 V y "30 A" de límite.</td><td>Es el reemplazo más directo: el mismo esquema de IN y SD (aquí INH), sin diseñar compuertas y con protecciones incluidas. Pendiente: la descripción del módulo no dice a qué pin del chip va cada RPWM, LPWM, R_EN y L_EN, y hay que confirmarlo con el multímetro. Tampoco sé si se consiguen en Chile.</td></tr>
+      <tr><td><strong>L6234</strong> (ST)</td><td>Triple medio puente; 7 a 52 V; 5 A pico; RDS(on) típico 0,3 Ω; dos entradas lógicas por canal (entrada y habilitación); protección contra conducción cruzada y térmica (la página no menciona sobrecorriente); encapsulado PowerSO-20.</td><td>Un solo chip para las tres fases, pero 5 A pico y un encapsulado difícil de soldar sin placa adaptadora. Sirve para validar la secuencia y el sketch con la rueda en el aire y la fuente limitada, no para empujar una silla.</td></tr>
+      <tr><td><strong>DRV8313</strong> (TI)</td><td>Triple medio puente; 8 a 60 V; 2,5 A pico (la página también muestra 3 A); 3 entradas PWM; RDS(on) de 480 mΩ (alto + bajo); protección contra subtensión, sobrecorriente, cortocircuito y sobretemperatura, con salida de falla. TI indica que hay una versión nueva (DRV8376).</td><td>Mismo uso que el L6234, con más protecciones. Hay módulos "mini" listos, pero no verifiqué cuáles ni su disponibilidad. Corriente insuficiente para el empuje real.</td></tr>
+      <tr><td><strong>DRV8301 y DRV8305</strong> (TI) + 6 MOSFET</td><td>Controladores de compuerta trifásicos para MOSFET externos. DRV8301: 6 a 60 V, 1,7 A de fuente y 2,3 A de sumidero en la compuerta, amplificadores de corriente integrados, protección de sobrecorriente, modos de 3 o 6 PWM, interfaz SPI. DRV8305: 4,4 a 45 V, 1,25 A y 1 A de compuerta, tres amplificadores de corriente, SPI.</td><td>Más robustos que el IR2104 (compuerta más fuerte, medición y protección de corriente), pero hay que configurarlos por SPI y el montaje sigue necesitando 6 MOSFET. Es más trabajo que las otras opciones.</td></tr>
+      <tr><td><strong>IR2136 y similares</strong></td><td>No pude leer su página.</td><td>Sin datos verificados, por eso no los recomiendo.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Si consigues módulos IBT-2 en el comercio local, esa es la vía de menor riesgo. Si no, el esquema con IR2104 e IRFZ44N de arriba es el camino. El L6234 o el DRV8313 sirven para probar el sketch con poca corriente antes de arriesgar los MOSFET.</p>
+</section>
+
+<section>
+  <h2>Puntos abiertos</h2>
+  <div class="cols">
+    <div>
+      <p><strong>Polaridad de SD.</strong> Dos fuentes secundarias dicen que es activo en bajo; la hoja del fabricante no lo dice en el texto que pude leer. La prueba 1 lo resuelve.</p>
+      <p><strong>Regeneración.</strong> Si el cuidador empuja más rápido que la velocidad pedida, el motor devuelve energía al bus. Una fuente de banco no la absorbe, y el voltaje puede subir. Con una batería de 12 V en paralelo se evita.</p>
+      <p><strong>Alimentación de los chips.</strong> El IR2104 necesita VCC entre 10 y 20 V. Si la batería cae de 10 V bajo carga, los drivers dejan de funcionar.</p>
+    </div>
+    <div>
+      <p><strong>Hall.</strong> No sé si los sensores de tu rueda toleran 5 V ni si son de colector abierto. La placa original rotula 4,3 V en el conector hall. Mide antes de conectar.</p>
+      <p><strong>Protección.</strong> Además del tiempo muerto del IR2104, la protección de corriente es solo por software, el fusible y el límite de la fuente. No hay corte por hardware ante una sobrecorriente rápida.</p>
+      <p><strong>Control por velocidad.</strong> Este driver regula PWM, no torque. Si el cuidador camina más rápido que la velocidad pedida, el motor frena en vez de acompañar. Para una silla con alguien encima haría falta otro enfoque.</p>
+    </div>
+  </div>
+</section>
+
+<section class="src">
+  <h3 style="color:var(--ink)">Fuentes</h3>
+  <span>International Rectifier, <a href="https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8880/IRS2104PBF.pdf" target="_blank" rel="noopener">IR2104(S) Data Sheet PD60046-S</a>: VCC, lógica, tiempo muerto, corrientes de compuerta.</span>
+  <span>Components101, <a href="https://components101.com/mosfets/ir2104-half-bridge-mosfet-driver-ic" target="_blank" rel="noopener">IR2104 Half Bridge MOSFET Driver</a>, y <a href="https://community.simplefoc.com/t/enable-invert-ir2104/2112" target="_blank" rel="noopener">foro SimpleFOC, "Enable invert IR2104"</a>: SD activo en bajo (segunda mano).</span>
+  <span>International Rectifier, <a href="https://manualmachine.com/internationalrectifier/irfz44n/4253992-datasheet" target="_blank" rel="noopener">IRFZ44N datasheet</a> (copia de terceros): tensión, corriente, RDS(on), Qg.</span>
+  <span>Allegro, <a href="https://manualmachine.com/allegro/acs712elctr30/24861356-datasheet" target="_blank" rel="noopener">ACS712 datasheet</a> (copia de terceros): sensibilidad, salida a cero, ancho de banda.</span>
+  <span>Infineon, <a href="https://uelectronics.com/wp-content/uploads/2024/11/BTS7960.pdf" target="_blank" rel="noopener">BTS7960 datasheet</a>, y <a href="https://www.datsi.fi.upm.es/docencia/Informatica_Industrial/DMC/IBT2.pdf" target="_blank" rel="noopener">descripción del módulo IBT-2</a>.</span>
+  <span>STMicroelectronics, <a href="https://www.st.com/en/motor-drivers/l6234.html" target="_blank" rel="noopener">L6234</a>; Texas Instruments, <a href="https://www.ti.com/product/DRV8313" target="_blank" rel="noopener">DRV8313</a>, <a href="https://www.ti.com/product/DRV8301" target="_blank" rel="noopener">DRV8301</a> y <a href="https://www.ti.com/product/DRV8305" target="_blank" rel="noopener">DRV8305</a>.</span>
+  <span>Yedamale, P. (2003). Brushless DC (BLDC) Motor Fundamentals, Microchip AN885: secuencia de seis pasos con sensores hall. No verifiqué el enlace desde aquí.</span>
+  <span>ODrive, <a href="https://docs.odriverobotics.com/v/0.5.5/hoverboard.html" target="_blank" rel="noopener">guía de motores de hoverboard</a>: filtro de 22 nF en cada señal hall.</span>
+</section>
+</div>

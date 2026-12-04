@@ -1,0 +1,555 @@
+<title>Asistencia Motriz en Rampas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cuaderno de laboratorio. Columna única ~1040px; esquemático y simulación como "láminas" con borde fino; tablas técnicas debajo. */
+:root{
+  --bg:#FFFFFF; --panel:#F5F8F6; --ink:#16201B; --muted:#5A6A61; --line:#D5DED8;
+  --accent:#009C46; --accent-2:#007534; --pow:#C2410C; --warn:#B45309; --crit:#B91C1C; --ok:#009C46;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1411; --panel:#151E19; --ink:#E4ECE7; --muted:#97A89E; --line:#2A3830;
+  --accent:#2FC06E; --accent-2:#5AD38E; --pow:#F08A4B; --warn:#F2B04A; --crit:#F87171; --ok:#2FC06E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --panel:#151E19; --ink:#E4ECE7; --muted:#97A89E; --line:#2A3830;
+  --accent:#2FC06E; --accent-2:#5AD38E; --pow:#F08A4B; --warn:#F2B04A; --crit:#F87171; --ok:#2FC06E; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700}
+h2{font-size:24px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500}
+h3{font-size:17px;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:12px;border-bottom:2px solid var(--accent);padding-bottom:22px}
+.lede{color:var(--muted);font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.sheet{border:1px solid var(--line);border-radius:4px;background:var(--panel);overflow-x:auto}
+.sheet svg{display:block;min-width:820px;width:100%;height:auto}
+svg text{font-family:var(--f-mono);fill:var(--ink)}
+.w{stroke:var(--ink);stroke-width:1.6;fill:none}
+.pw{stroke:var(--pow);stroke-width:3;fill:none}
+.sg{stroke:var(--accent);stroke-width:1.8;fill:none}
+.mech{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;fill:none}
+.blk{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.blk-a{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+.lbl{font-size:12px}.sm{font-size:10.5px;fill:var(--muted)}.tt{font-size:13px;font-weight:500}
+.dot{fill:var(--ink)}.pin{fill:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid}
+/* simulación */
+.sim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px}
+@media (max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}}
+.ctrls{display:flex;flex-direction:column;gap:16px;border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--panel)}
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.ctrl label{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.ctrl output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--accent-2)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px var(--f-body);padding:8px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--bg);color:var(--accent-2);cursor:pointer}
+button:hover{background:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.estop{border:none;width:100%;padding:14px;border-radius:999px;background:var(--crit);color:#fff;font-family:var(--f-display);font-size:17px;letter-spacing:.04em}
+.estop:hover{background:var(--crit);filter:brightness(1.1);color:#fff}
+.estop[aria-pressed="true"]{background:var(--muted)}
+.view{display:flex;flex-direction:column;gap:14px;min-width:0}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ro b{font-family:var(--f-mono);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.ro span{font-size:12px;color:var(--muted)}
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{font-family:var(--f-mono);font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+.pill.idle{color:var(--muted)}.pill.up{color:var(--ok)}.pill.down{color:var(--warn)}.pill.stop{color:var(--crit)}
+.frame{font-family:var(--f-mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px;overflow-x:auto;white-space:normal;overflow-wrap:anywhere}
+.frame em{font-style:normal;color:var(--muted)}
+.alert{font-size:13.5px;border-left:3px solid var(--warn);padding:6px 10px;background:var(--panel)}
+.alert.crit{border-color:var(--crit)}
+.alert[hidden]{display:none}
+/* tablas */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th{background:var(--accent);color:#fff;text-align:left;font-weight:500;padding:8px 10px;font-family:var(--f-display);font-size:14px;letter-spacing:.02em}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.m{font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.tag{font-family:var(--f-mono);font-size:11.5px;padding:1px 6px;border-radius:3px;border:1px solid}
+.tag.lab{color:var(--ok)}.tag.buy{color:var(--warn)}
+pre{font-family:var(--f-mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px;overflow-x:auto;margin:0;line-height:1.5}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.check{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.src{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.src a{color:var(--accent-2)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Ingeniería biomédica · Prototipo 1 · banco de laboratorio</span>
+  <h1>Asistencia motriz en rampas para silla de ruedas manual</h1>
+  <p class="lede">Un acelerómetro ADXL335 mide la pendiente del terreno. Un Arduino Uno decide cuánta ayuda dar y se la pide por un bus serie a las dos placas del hoverboard, una por rueda, cada una con su propio número. El cuidador siempre empuja: el sistema solo compensa parte del peso en la subida. Un pulsador de parada le ordena al Arduino detener los motores (en esta etapa de banco, por software).</p>
+  <div class="meta"><span class="chip">Fuente 12 V DC</span><span class="chip">Arduino Uno</span><span class="chip">ADXL335 analógico</span><span class="chip">2 placas MM32SPIN05PF + firmware Gen2.X-MM32</span></div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>Esquemático</h2>
+  <p>Dos circuitos con tierra común: potencia (12 V protegidos por fusible hacia las dos placas del hoverboard) y control (sensor, pulsador de parada, microcontrolador y enlace serie).</p>
+  <div class="sheet" role="img" aria-label="Esquemático del sistema de asistencia">
+  <svg viewBox="0 0 1000 630" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="gnd"><path class="w" d="M0 0v8M-9 8h18M-6 12h12M-3 16h6"/></g>
+    </defs>
+    <!-- FUENTE -->
+    <rect class="blk" x="20" y="40" width="150" height="110" rx="3"/>
+    <text class="tt" x="34" y="66">Fuente lab</text>
+    <text class="lbl" x="34" y="86">12 V DC</text>
+    <text class="sm" x="34" y="104">límite de corriente</text>
+    <text class="sm" x="34" y="118">2 A en las pruebas</text>
+    <text class="lbl" x="150" y="74">+</text><text class="lbl" x="150" y="134">−</text>
+    <path class="pw" d="M170 70H210M270 70H520"/>
+    <rect x="210" y="62" width="60" height="16" style="fill:var(--bg);stroke:var(--pow);stroke-width:2"/>
+    <text class="lbl" x="214" y="56">F1 15 A</text>
+    <circle class="dot" cx="480" cy="70" r="3.5"/>
+    <path class="pw" d="M480 70V10H850V20"/>
+    <text class="sm" x="290" y="62">+12 V a ambas placas</text>
+    <path class="w" d="M170 130H200V140" style="stroke-width:2.4"/><use href="#gnd" x="200" y="140"/>
+    <text class="lbl" x="40" y="228" style="fill:var(--warn)">Prototipo de banco: sin corte por hardware.</text>
+    <text class="sm" x="40" y="246">La parada es por software: S1 avisa al Uno y este manda Disable.</text>
+    <text class="sm" x="40" y="262">Único corte físico: el botón OUTPUT de la fuente.</text>
+    <!-- PLACA IZQ -->
+    <rect class="blk-a" x="520" y="20" width="180" height="130" rx="3"/>
+    <text class="tt" x="560" y="42">Placa izquierda</text>
+    <text class="sm" x="560" y="58">MM32SPIN05 · ID 0</text>
+    <text class="sm" x="560" y="76">firmware Gen2.X-MM32</text>
+    <text class="sm" x="560" y="92">torque · 19200 baud</text>
+    <text class="lbl" x="526" y="74">B+</text><text class="lbl" x="526" y="134">B−</text>
+    <text class="sm" x="640" y="144" text-anchor="middle">RX</text><text class="sm" x="665" y="144" text-anchor="middle">TX</text>
+    <path class="w" d="M520 130H505V138" style="stroke-width:2.4"/><use href="#gnd" x="505" y="138"/>
+    <path class="sg" d="M640 150V178M665 150V178"/>
+    <text class="sm" x="636" y="192" text-anchor="end">BUS_A</text><text class="sm" x="669" y="192">BUS_B</text>
+    <!-- PLACA DER -->
+    <rect class="blk-a" x="760" y="20" width="180" height="130" rx="3"/>
+    <text class="tt" x="790" y="42">Placa derecha</text>
+    <text class="sm" x="790" y="58">MM32SPIN05 · ID 1</text>
+    <text class="sm" x="790" y="76">mismo firmware</text>
+    <text class="sm" x="790" y="92">sentido invertido</text>
+    <text class="lbl" x="858" y="36">B+</text><text class="lbl" x="766" y="134">B−</text>
+    <text class="sm" x="900" y="144" text-anchor="middle">RX</text><text class="sm" x="925" y="144" text-anchor="middle">TX</text>
+    <path class="w" d="M760 130H745V138" style="stroke-width:2.4"/><use href="#gnd" x="745" y="138"/>
+    <path class="sg" d="M900 150V178M925 150V178"/>
+    <text class="sm" x="896" y="192" text-anchor="end">BUS_A</text><text class="sm" x="929" y="192">BUS_B</text>
+    <!-- motores -->
+    <path class="pw" d="M560 150V179M800 150V179"/>
+    <circle cx="560" cy="205" r="26" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/>
+    <circle cx="800" cy="205" r="26" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/>
+    <text class="tt" x="560" y="210" text-anchor="middle">M izq</text>
+    <text class="tt" x="800" y="210" text-anchor="middle">M der</text>
+    <text class="sm" x="680" y="256" text-anchor="middle">BUS_A / BUS_B = pines UART que reporte PinFinder ('info')</text>
+    <text class="sm" x="680" y="272" text-anchor="middle">el cable original entre placas queda desconectado</text>
+    <!-- ARDUINO -->
+    <rect class="blk-a" x="400" y="330" width="240" height="240" rx="3"/>
+    <text class="tt" x="470" y="350">Arduino Uno</text>
+    <text class="sm" x="470" y="364">ATmega328P · 5 V</text>
+    <text class="sm" x="470" y="414">ADC 10 bit</text>
+    <text class="sm" x="470" y="428">AREF = 3,3 V</text>
+    <text class="lbl" x="408" y="364">3V3</text><text class="sm" x="408" y="378">→ AREF</text>
+    <text class="lbl" x="408" y="399">A0</text><text class="lbl" x="408" y="444">A1</text><text class="lbl" x="408" y="489">A2</text>
+    <text class="lbl" x="408" y="534">GND</text>
+    <text class="lbl" x="632" y="364" text-anchor="end">D8 TX</text>
+    <text class="lbl" x="632" y="454" text-anchor="end">D9 RX</text>
+    <text class="lbl" x="632" y="504" text-anchor="end">D7 LED</text>
+    <text class="lbl" x="632" y="544" text-anchor="end">D2 STOP</text>
+    <path class="w" d="M520 570V600"/><text class="sm" x="530" y="598">USB al PC: energía + monitor serie</text>
+    <!-- TX con divisor -->
+    <path class="sg" d="M640 360H680"/>
+    <path class="w" d="M680 360l5-6l8 12l8-12l8 12l8-12l5 6H750"/>
+    <text class="sm" x="682" y="350">R2 1 kΩ</text>
+    <circle class="dot" cx="750" cy="360" r="3"/>
+    <path class="sg" d="M750 360H822"/>
+    <text class="sm" x="826" y="364">BUS_A → RX placas</text>
+    <path class="w" d="M750 360V372l-6 4l12 6l-12 6l12 6l-12 6l6 4V420"/>
+    <use href="#gnd" x="750" y="420"/>
+    <text class="sm" x="742" y="402" text-anchor="end">R3 2 kΩ</text>
+    <text class="sm" x="826" y="384" style="fill:var(--warn)">R2/R3 solo si</text>
+    <text class="sm" x="826" y="398" style="fill:var(--warn)">vdd placa = 3,3 V</text>
+    <!-- RX con pull-up -->
+    <path class="sg" d="M640 450H822"/>
+    <text class="sm" x="826" y="454">BUS_B ← TX placas</text>
+    <circle class="dot" cx="790" cy="450" r="3"/>
+    <path class="w" d="M790 450V442l-6-4l12-6l-12-6l12-6l-6-4V412"/>
+    <text class="sm" x="790" y="406" text-anchor="middle">3V3</text>
+    <text class="sm" x="798" y="436">R4 4,7 kΩ</text>
+    <!-- ADXL335 -->
+    <rect class="blk" x="40" y="340" width="150" height="220" rx="3"/>
+    <text class="tt" x="52" y="384">ADXL335</text>
+    <text class="sm" x="52" y="400">(módulo GY-61)</text>
+    <text class="sm" x="52" y="416">±3 g · ~330 mV/g</text>
+    <text class="sm" x="52" y="432">a 3,3 V</text>
+    <text class="lbl" x="182" y="364" text-anchor="end">VCC</text>
+    <text class="lbl" x="182" y="474" text-anchor="end">X</text>
+    <text class="lbl" x="182" y="504" text-anchor="end">Y</text>
+    <text class="lbl" x="182" y="534" text-anchor="end">Z</text>
+    <text class="lbl" x="182" y="554" text-anchor="end">GND</text>
+    <path class="w" d="M190 360H400" style="stroke:var(--pow)"/>
+    <path class="sg" d="M190 470H240V395H400"/>
+    <path class="sg" d="M190 500H260V440H400"/>
+    <path class="sg" d="M190 530H280V485H400"/>
+    <path class="w" d="M190 550H380V530H400"/>
+    <g transform="translate(330,395)"><circle class="dot" r="3"/><path class="w" d="M0 0V9M-8 9H8M-8 14H8M0 14V20"/><use href="#gnd" y="20"/></g>
+    <g transform="translate(345,440)"><circle class="dot" r="3"/><path class="w" d="M0 0V9M-8 9H8M-8 14H8M0 14V20"/><use href="#gnd" y="20"/></g>
+    <g transform="translate(360,485)"><circle class="dot" r="3"/><path class="w" d="M0 0V9M-8 9H8M-8 14H8M0 14V20"/><use href="#gnd" y="20"/></g>
+    <g transform="translate(215,360)"><circle class="dot" r="3"/><path class="w" d="M0 0V9M-8 9H8M-8 14H8M0 14V18"/><use href="#gnd" y="18"/></g>
+    <text class="sm" x="226" y="352">C4 100 nF + 10 µF</text>
+    <text class="sm" x="290" y="386">C1 470 nF</text>
+    <text class="sm" x="326" y="434" text-anchor="end">C2</text>
+    <text class="sm" x="372" y="478" text-anchor="end">C3</text>
+    <!-- LED -->
+    <path class="sg" d="M640 500H680"/>
+    <path class="w" d="M680 500l5-6l8 12l8-12l8 12l8-12l5 6H750"/>
+    <text class="sm" x="680" y="490">R1 330 Ω</text>
+    <path d="M752 492V508L766 500Z" style="fill:var(--accent)"/><path class="w" d="M766 492V508"/>
+    <path class="w" d="M766 500H800"/><use href="#gnd" x="800" y="500"/>
+    <text class="sm" x="770" y="488">LED verde</text>
+    <!-- S1 -->
+    <path class="sg" d="M640 540H700"/>
+    <circle cx="703" cy="540" r="3" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/>
+    <circle cx="745" cy="540" r="3" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/>
+    <path class="w" d="M705 546H743"/>
+    <path class="w" d="M748 540H800"/><use href="#gnd" x="800" y="540"/>
+    <text class="sm" x="694" y="568">S1 pulsador de parada NC</text>
+    <text class="sm" x="694" y="582">pull-up interno: presionado = 1 = STOP</text>
+  </svg>
+  </div>
+  <div class="legend"><span><i style="border-color:var(--pow)"></i>Potencia 12 V / alimentación</span><span><i style="border-color:var(--accent)"></i>Señal (analógica o UART)</span><span><i style="border-color:var(--ink)"></i>Tierra y control</span><span>⏚ todas las tierras unidas</span></div>
+</section>
+
+<section>
+  <h2><span class="n">02</span>Diagrama de flujo</h2>
+  <p>Qué hace el sistema desde que se enciende. El lazo principal corre en el Arduino cada 50 ms. En verde claro están los pasos que ejecutan las placas del hoverboard, y en rojo las paradas. La vigilancia de cada placa corre en paralelo: si el Arduino deja de hablarle, pone el empuje de su motor en 0.</p>
+  <div class="sheet" style="padding:16px"><pre class="mermaid" style="margin:0;background:transparent;border:0">
+flowchart TD
+    A([Encender fuente 12 V y botón de las placas]) --&gt; B[Arduino Uno arranca&lt;br/&gt;AREF 3,3 V, bus 19200, pines]
+    B --&gt; C[Calibración de cero&lt;br/&gt;silla en piso plano&lt;br/&gt;promedio de X y Z → x0, z0]
+    C --&gt; L{{Cada 50 ms}}
+    L --&gt; S{¿S1 presionado?}
+    S -- Sí --&gt; S1[Enviar speed 0 + Disable&lt;br/&gt;LED apagado]
+    S1 --&gt; L
+    S -- No --&gt; D[Leer ADC X y Z del ADXL335&lt;br/&gt;convertir a g]
+    D --&gt; E[&quot;Ángulo θ = atan2(ax, az)&lt;br/&gt;filtro pasa-bajos → θf&quot;]
+    E --&gt; F{¿Asistencia activa?}
+    F -- Sí --&gt; I{¿θf &lt; 2°?}
+    F -- No --&gt; G{¿θf &gt; 4°?}
+    I -- No --&gt; K[&quot;Empuje objetivo&lt;br/&gt;= K · sen θf&quot;]
+    I -- Sí --&gt; J[Desactivar asistencia]
+    G -- Sí --&gt; H[Activar asistencia]
+    G -- No --&gt; N[Empuje objetivo = 0&lt;br/&gt;plano o bajada: no frena]
+    H --&gt; K
+    J --&gt; N
+    K --&gt; R[Rampa suave&lt;br/&gt;empuje cambia máx. 0,10 A por ciclo]
+    N --&gt; R
+    R --&gt; P[&quot;Comando de torque en centiamperes&lt;br/&gt;límite 0…4 A · 0 = rueda libre&quot;]
+    P --&gt; T[&quot;Armar trama: &#x27;/&#x27; + tipo + ID&lt;br/&gt;+ speed + estado + CRC-16&quot;]
+    T --&gt; U[Enviar trama a placa ID 0&lt;br/&gt;y luego a placa ID 1 con signo invertido]
+    U --&gt; M1[Cada placa valida el CRC&lt;br/&gt;y mueve su motor]
+    M1 --&gt; Q[Cada placa responde telemetría&lt;br/&gt;velocidad, voltaje, corriente]
+    Q --&gt; V[LED = asistencia activa&lt;br/&gt;log por monitor serie]
+    V --&gt; L
+    W{{&quot;En paralelo, siempre:&lt;br/&gt;¿una placa lleva más de 0,5 s&lt;br/&gt;sin comando válido?&quot;}} -- Sí --&gt; X[Esa placa pone su empuje en 0]
+
+    classDef inicio fill:#009C46,stroke:#007534,color:#FFFFFF
+    classDef decision fill:#FFFFFF,stroke:#009C46,stroke-width:2px,color:#16201B
+    classDef proceso fill:#F5F8F6,stroke:#5A6A61,color:#16201B
+    classDef parada fill:#FDECEC,stroke:#B91C1C,stroke-width:2px,color:#16201B
+    classDef placa fill:#E6F5EC,stroke:#007534,color:#16201B
+    class A,L inicio
+    class S,F,G,I decision
+    class B,C,D,E,H,J,K,N,R,P,T,U,V proceso
+    class S1,W,X parada
+    class M1,Q placa
+</pre></div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>Simulación del control</h2>
+  <p>Mueve la pendiente y mira cómo cambian los voltajes del ADXL335, el ángulo estimado, el estado de la máquina y la trama que el Arduino manda a cada placa. El botón de empujón muestra por qué hace falta filtrar: una aceleración de la silla se confunde con inclinación.</p>
+  <div class="sim">
+    <div class="ctrls">
+      <div class="ctrl"><label for="slope">Pendiente del terreno <output id="slopeO">5,0°</output></label>
+        <input id="slope" type="range" min="-10" max="10" step="0.1" value="5"></div>
+      <div class="ctrl"><label for="mass">Usuario + silla <output id="massO">95 kg</output></label>
+        <input id="mass" type="range" min="50" max="140" step="1" value="95"></div>
+      <div class="ctrl"><label for="gain">Compensación del peso <output id="gainO">70 %</output></label>
+        <input id="gain" type="range" min="0" max="100" step="5" value="70"></div>
+      <div class="ctrl"><label for="psu">Límite de la fuente</label>
+        <select id="psu"><option value="3">3 A</option><option value="5" selected>5 A</option><option value="10">10 A</option><option value="20">20 A</option></select></div>
+      <div class="ctrl"><label for="filt">Filtro pasa-bajos (fc) <output id="filtO">0,5 Hz</output></label>
+        <input id="filt" type="range" min="0.1" max="10" step="0.1" value="0.5"></div>
+      <div class="btns"><button id="push" type="button">Simular empujón</button><button id="noise" type="button" aria-pressed="false">Ruido: bajo</button></div>
+      <button id="estop" class="estop" type="button" aria-pressed="false">PARADA (SOFTWARE)</button>
+    </div>
+    <div class="view">
+      <canvas id="scene" height="230" aria-label="Silla en la rampa"></canvas>
+      <div class="state"><span id="pill" class="pill idle">REPOSO</span><span id="stateTxt" style="font-size:13.5px;color:var(--muted)"></span></div>
+      <div class="readouts">
+        <div class="ro"><span>Vx (eje avance)</span><b id="vx">–</b></div>
+        <div class="ro"><span>Vz (eje vertical)</span><b id="vz">–</b></div>
+        <div class="ro"><span>Ángulo crudo</span><b id="raw">–</b></div>
+        <div class="ro"><span>Ángulo filtrado</span><b id="fil">–</b></div>
+        <div class="ro"><span>Fuerza de pendiente</span><b id="fg">–</b></div>
+        <div class="ro"><span>Ayuda del motor</span><b id="fa">–</b></div>
+        <div class="ro"><span>Torque por rueda</span><b id="tq">–</b></div>
+        <div class="ro"><span>Corriente estimada 12 V</span><b id="cur">–</b></div>
+      </div>
+      <canvas id="chart" height="150" aria-label="Ángulo crudo y filtrado en el tiempo"></canvas>
+      <div class="frame" id="frame">–</div>
+      <p class="alert" id="aPsu" hidden></p>
+      <p class="alert crit" id="aRegen" hidden>Bajada: frenar con el motor devuelve energía (regeneración). Una fuente de laboratorio no puede absorberla y el voltaje del bus sube. En el prototipo 1 el sistema no frena en bajada; el cuidador frena como siempre.</p>
+    </div>
+  </div>
+  <p style="font-size:13px;color:var(--muted)">Supuestos del modelo: rueda de 6,5" (radio 8,25 cm), cuidador caminando a 0,8 m/s, eficiencia eléctrica-mecánica 70 %. Umbrales: activa a 4°, desactiva bajo 2° (histéresis). El comando es torque en centiamperes (drivemode 6), con la escala provisoria del sketch: 3 A con pendiente de 10° y 70 % de compensación, límite 4 A. La relación real entre amperes y fuerza hay que medirla en banco.</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>Lista de materiales</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Ref.</th><th>Componente</th><th>Valor / especificación</th><th>Para qué</th><th>Origen</th></tr></thead>
+    <tbody>
+      <tr><td class="m">—</td><td>Fuente de laboratorio</td><td class="m">12 V DC, ojalá ≥ 10 A</td><td>Energía para placa y motores</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">—</td><td>2 placas hoverboard + 2 ruedas</td><td class="m">MM32SPIN05PF (leído en el chip)</td><td>Driver trifásico, una placa por motor</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">U1</td><td>Arduino Uno</td><td class="m">5 V, ADC 10 bit</td><td>Control y comunicación</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">—</td><td>Adaptador USB-serial (CH340/CP2102 a 3,3 V)</td><td class="m">opcional</td><td>Hablar con PinFinder. Sin él, el Uno sirve de puente.</td><td><span class="tag buy">conseguir</span></td></tr>
+      <tr><td class="m">—</td><td>ST-Link V2 (clon sirve)</td><td class="m">SWD</td><td>Desbloquear y grabar las placas</td><td><span class="tag buy">conseguir</span></td></tr>
+      <tr><td class="m">R2, R3</td><td>Resistencias</td><td class="m">1 kΩ y 2 kΩ</td><td>Divisor en el TX del Uno (solo si vdd = 3,3 V)</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">R4</td><td>Resistencia</td><td class="m">4,7 kΩ</td><td>Pull-up del bus de retorno a 3,3 V</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">U2</td><td>Acelerómetro ADXL335</td><td class="m">±3 g, analógico</td><td>Medir pendiente</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">C1–C3</td><td>Capacitor cerámico</td><td class="m">470 nF</td><td>Filtro anti-ruido de X, Y, Z (~10 Hz con la R interna de 32 kΩ)</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">C4</td><td>Capacitor cerámico + electrolítico</td><td class="m">100 nF + 10 µF</td><td>Desacoplo del sensor</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">R1</td><td>Resistencia</td><td class="m">330 Ω</td><td>LED de estado</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">LED1</td><td>LED verde</td><td class="m">3 mm / 5 mm</td><td>Asistencia activa</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">S1</td><td>Pulsador de parada</td><td class="m">1 contacto NC (hongo o simple)</td><td>Ordenar la parada al Arduino</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">F1</td><td>Fusible + portafusible</td><td class="m">15 A tipo cuchilla</td><td>Proteger cables ante cortocircuito</td><td><span class="tag buy">conseguir</span></td></tr>
+      <tr><td class="m">—</td><td>Cable de potencia</td><td class="m">14 AWG (2,1 mm²)</td><td>Tramo de 12 V y GND</td><td><span class="tag buy">conseguir</span></td></tr>
+      <tr><td class="m">—</td><td>Tira de pines macho 2,54 mm</td><td class="m">5 + 5 pines</td><td>Soldar en los contactos SWD de cada placa</td><td><span class="tag lab">lab</span></td></tr>
+      <tr><td class="m">—</td><td>Cables dupont, protoboard</td><td class="m">—</td><td>Lado de señal</td><td><span class="tag lab">lab</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">05</span>Conexiones pin a pin</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Desde</th><th>Hacia</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr><td class="m">ADXL335 VCC</td><td class="m">Uno 3.3V</td><td>Nunca 5 V si el módulo no trae regulador.</td></tr>
+      <tr><td class="m">Uno 3.3V</td><td class="m">Uno AREF</td><td>Referencia del ADC. El sketch llama a <code>analogReference(EXTERNAL)</code> antes de leer, si no se daña AREF.</td></tr>
+      <tr><td class="m">ADXL335 GND</td><td class="m">Uno GND</td><td></td></tr>
+      <tr><td class="m">ADXL335 X / Y / Z</td><td class="m">Uno A0 / A1 / A2</td><td>Con C1–C3 de cada pin a GND, cerca del Arduino.</td></tr>
+      <tr><td class="m">Uno D8 (TX)</td><td class="m">RX de ambas placas (BUS_A)</td><td>Con divisor R2/R3 solo si PinFinder reporta vdd ≈ 3300 mV. Si reporta ≈ 5000 mV, directo.</td></tr>
+      <tr><td class="m">Uno D9 (RX)</td><td class="m">TX de ambas placas (BUS_B)</td><td>Con R4 a 3,3 V: las placas transmiten en drenaje abierto.</td></tr>
+      <tr><td class="m">Uno GND</td><td class="m">GND de ambas placas</td><td>Tierra común: sin esto el bus no funciona.</td></tr>
+      <tr><td class="m">Cable original entre placas</td><td class="m">desconectado</td><td>Con este firmware cada placa es independiente. Sus dos pines de señal se usan para encontrar el UART con PinFinder.</td></tr>
+      <tr><td class="m">Uno D2</td><td class="m">S1 → GND</td><td>Entrada con pull-up interno. Si se corta el cable también lee 1: falla segura.</td></tr>
+      <tr><td class="m">Uno D7</td><td class="m">R1 → LED1 → GND</td><td></td></tr>
+      <tr><td class="m">Fuente +12 V</td><td class="m">F1 → B+ de ambas placas</td><td>Cable 14 AWG. Respeta cómo venía cableada la batería original a cada placa.</td></tr>
+      <tr><td class="m">Fuente −</td><td class="m">B− de ambas placas</td><td>Cable 14 AWG.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>Firmware</h2>
+  <div class="cols">
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h3>Placas del hoverboard</h3>
+      <p>El firmware Gen2.x no soporta MM32. Se usa <em>Hoverboard-Firmware-Hack-Gen2.X-MM32</em>: una sola imagen por tipo de chip, sin elegir layout. Un firmware auxiliar, PinFinder, detecta los pines de la placa y los guarda en el chip. Para el MM32SPIN05PF figura como "probado en hardware" (versión PF, sin amplificadores de corriente internos). Los binarios ya están compilados en el paquete (GCC 14.2, <code>make MCU=SPIN05 both</code>, caben en los 31 KB).</p>
+      <pre># 1. ¿bloqueado? intentar grabar con respaldo
+python mm32flash.py pinfinder.bin --backup respaldo.bin
+#    si falla: borrar (pierde el firmware de fábrica)
+pyocd pack install mm32spin05pf
+pyocd erase -t mm32spin05pf --chip
+
+# 2. PinFinder (consola 115200, Python)
+info                       # anotar vdd
+detect hall
+detect vbat 12.0           # y luego 11.0
+set slaveid 0              # 1 en la otra placa
+set baud 192
+set drivemode 6            # torque senoidal
+set timeout 500
+set batfull 12600
+set batempty 10500
+save
+
+# 3. firmware principal (conserva la configuración)
+python mm32flash.py hoverboard.bin</pre>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <h3>Arduino Uno</h3>
+      <p>El sketch <code>asistencia_rampas.ino</code> hace todo el lazo: lee el ADXL335, filtra, decide con histéresis y manda una trama a cada placa por el bus. Compila sin advertencias para ATmega328P (11,5 KB de 32 KB).</p>
+<pre>// trama tipo 0, 8 bytes (verificada contra remoteUartBus.c)
+'/' | 0 | id | torque cA (int16) | estado | CRC-16
+// estado: 32 = LED de batería, 64 = Disable
+// CRC-16: polinomio 0x1021, inicio 0
+// respuesta 15 bytes: CD AB | id | rpm×10 |
+//   vbat | corriente cA | odómetro | CRC</pre>
+      <p>Arranca en STOP. Desde el monitor serie (115200): <code>m 30</code> empuja ambas ruedas con 0,30 A para la primera prueba, <code>a</code> activa el modo automático, <code>s</code> detiene, <code>c</code> recalibra el cero, <code>d</code> muestra la telemetría.</p>
+    </div>
+  </div>
+  <p><strong>Por qué torque y no PWM.</strong> En modo torque se pide corriente, que es proporcional al empuje: justo lo que necesita una asistencia. Con comando 0 la rueda queda libre, y el motor nunca frena al cuidador por ir este más rápido. En PWM, en cambio, se pide un voltaje: si el cuidador camina más rápido que la velocidad que ese voltaje "pide", el motor frena. El torque senoidal no mide corriente: la estima con la resistencia del motor y su constante de velocidad. Con los valores por defecto queda impreciso, y las calibraciones de PinFinder (<code>calibrate rl</code>, <code>calibrate kv sine</code>) solo corren con 35 a 43 V, así que a 12 V el número en amperes es una referencia, no una medida. Plan B si tironea: <code>set drivemode 4</code> (PWM senoidal); el sketch funciona igual.</p>
+  <p>Si el Arduino deja de enviar comandos, cada placa pone su empuje en 0 a los 0,5 s (<code>timeout 500</code>). Además, cada placa arranca desarmada hasta que el Arduino le manda un estado sin el bit Disable. Las constantes de cero del acelerómetro se miden con la silla en piso plano al encender.</p>
+</section>
+
+<section>
+  <h2><span class="n">07</span>Antes de energizar</h2>
+  <ol class="check">
+    <li>Ruedas en el aire y sin persona en la silla durante toda esta etapa. Una mano siempre cerca del botón OUTPUT de la fuente: es el único corte físico.</li>
+    <li>Fuente en 12 V limitada a 2 A. Empezar con <strong>una sola placa</strong> hasta que gire bien.</li>
+    <li>Grabar con el ST-Link alimentando el chip a 3,3 V y la fuente de 12 V desconectada. Nunca las dos a la vez.</li>
+    <li>Antes de borrar, intentar respaldar el firmware de fábrica (<code>--backup</code>). Si el chip está protegido, el respaldo falla y hay que borrar.</li>
+    <li>En PinFinder, anotar <code>vdd</code> antes de conectar el Arduino: define si va el divisor R2/R3.</li>
+    <li>Verificar en reposo: Vx ≈ Vy ≈ 1,65 V y Vz ≈ 1,98 V (1 g). Inclinar la protoboard y ver cambiar Vx.</li>
+    <li>Con el sketch: <code>d</code> debe mostrar respuesta de las dos placas. Luego <code>m 30</code>: observar el giro, la corriente en la fuente y que ambas ruedas empujen hacia el mismo lado. Luego <code>s</code>.</li>
+    <li>Probar la parada: con S1 presionado, las ruedas deben detenerse. Desconectar el bus en marcha: cada placa debe parar sola a los 0,5 s.</li>
+    <li>Nunca frenar con motor en bajada mientras se use la fuente de laboratorio.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">08</span>Puntos abiertos</h2>
+  <div class="cols">
+    <p><strong>Fuente vs. demanda.</strong> En una rampa de 1:12 (4,8°, la pendiente máxima de la norma ADA) con 95 kg y 70 % de compensación, la estimación da unos 5 A a 12 V; a 8° ya son casi 9 A. Una fuente de 3–5 A alcanza para la demo en banco pero no para subir una rampa real con alguien. La batería de moto resuelve esto y además absorbe la regeneración.</p>
+    <p><strong>Placas a 12 V.</strong> Están pensadas para 36 V. No sé con certeza si su regulador interno de 15 V (que alimenta los drivers de los MOSFET) entrega suficiente con 12 V de entrada. Hay que medir esa línea al energizar. El firmware estima unos 14 rpm/V para estos motores: a 12 V serían ~168 rpm, cerca de 5 km/h con rueda de 6,5". Alcanza para paso de caminata, pero si el cuidador camina más rápido el motor no puede seguirlo.</p>
+    <p><strong>Calibración del motor a 12 V.</strong> Las rutinas automáticas de PinFinder para corriente de fase, resistencia (<code>calibrate rl</code>) y constante de velocidad (<code>calibrate kv</code>) exigen una batería de 35 a 43 V y se niegan a correr con 12 V. El torque senoidal queda con valores por defecto: el empuje en amperes es aproximado, no medido. Las pruebas en banco pueden hacerse así; una calibración fina requiere la batería real.</p>
+    <p><strong>Acelerómetro solo.</strong> El ADXL335 no distingue gravedad de aceleración. El filtro lo resuelve a costa de reaccionar con ~0,5–1 s de retraso. Para una versión 2 conviene un IMU con giroscopio (fusión complementaria o Kalman) y usar la velocidad medida que devuelve la placa.</p>
+    <p><strong>Parada por hardware pendiente.</strong> La parada por software depende de que el Arduino y el firmware de las placas funcionen. No cubre un Arduino colgado que siga enviando un comando, ni un MOSFET en corto. Antes de probar con una persona hay que agregar un corte físico: un cortacorriente de 12 V en serie con F1, o relé + pulsador.</p>
+    <p><strong>Acople mecánico.</strong> Este diseño supone que las ruedas del hoverboard tocan el suelo como un módulo de empuje. Si en cambio friccionan sobre las ruedas de la silla, cambia el radio efectivo y el cálculo de torque.</p>
+  </div>
+</section>
+
+<section class="src">
+  <h3 style="color:var(--ink)">Fuentes</h3>
+  <span>Analog Devices, <a href="https://www.abelectronics.co.uk/viewpdf/adxl335" target="_blank" rel="noopener">ADXL335 Data Sheet, Rev. 0</a>: alimentación 1,8–3,6 V, sensibilidad ratiométrica (~300 mV/g a 3 V), salida 0 g = Vs/2, R<sub>FILT</sub> 32 kΩ, F<sub>−3dB</sub> = 1/(2π·32 kΩ·C).</span>
+  <span>AILIFE4798 / ZyoungInc, <a href="https://github.com/ZyoungInc/Hoverboard-Firmware-Hack-Gen2.X-MM32" target="_blank" rel="noopener">Hoverboard-Firmware-Hack-Gen2.X-MM32</a>: soporte MM32SPIN05PF (probado en hardware por el proyecto), PinFinder, RemoteUartBus v1, drivemode, timeout, batfull, bus en drenaje abierto.</span>
+  <span>RoboDurden, <a href="https://github.com/RoboDurden/Hoverboard-Firmware-Hack-Gen2.x/wiki/MM32SPIN05PF%E2%80%90Layout-2.8" target="_blank" rel="noopener">wiki Gen2.x, guía MM32SPIN05PF</a>: pyOCD (<code>mm32spin05pf</code>), borrado sosteniendo NRST a GND, pads SWD del layout 2.8.</span>
+  <span>U.S. Department of Justice, <a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/" target="_blank" rel="noopener">2010 ADA Standards for Accessible Design</a>, §405.2: pendiente máxima de rampa 1:12.</span>
+  <span>IEC 60204-1, Seguridad de las máquinas, equipo eléctrico: parada de emergencia categoría 0 (corte inmediato de energía a los actuadores), referencia para el corte por hardware de la etapa con usuario.</span>
+</section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=(v,d=1)=>v.toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const G=9.81, R=0.0825, V=0.8, VMAX=1.45, ETA=0.7, VS=3.3, SENS=0.33, TH_ON=4, TH_OFF=2, DT=0.02;
+let st={estop:false,on:false,thf:5,cmd:0,push:0,noiseHi:false,hist:[]};
+const inputs=['slope','mass','gain','filt'];
+function lbls(){ $('slopeO').textContent=fmt(+$('slope').value)+'°'; $('massO').textContent=$('mass').value+' kg';
+  $('gainO').textContent=$('gain').value+' %'; $('filtO').textContent=fmt(+$('filt').value)+' Hz'; }
+inputs.forEach(i=>$(i).addEventListener('input',lbls)); lbls();
+$('push').onclick=()=>{st.push=0.4};
+$('noise').onclick=e=>{st.noiseHi=!st.noiseHi;e.target.textContent='Ruido: '+(st.noiseHi?'alto':'bajo');e.target.setAttribute('aria-pressed',st.noiseHi)};
+$('estop').onclick=e=>{st.estop=!st.estop;e.target.setAttribute('aria-pressed',st.estop);
+  e.target.textContent=st.estop?'PARADA ACTIVA · soltar':'PARADA (SOFTWARE)'};
+function rnd(){return (Math.random()+Math.random()+Math.random()-1.5)}
+function step(){
+  const slope=+$('slope').value, m=+$('mass').value, gain=+$('gain').value/100, fc=+$('filt').value;
+  const th=slope*Math.PI/180;
+  let aLin=0; if(st.push>0){aLin=1.5;st.push-=DT}
+  const n=st.noiseHi?0.03:0.006;
+  const ax=Math.sin(th)+aLin/G+n*rnd(), az=Math.cos(th)+n*rnd();
+  const vx=VS/2+SENS*ax, vz=VS/2+SENS*az;
+  const raw=Math.atan2(ax,az)*180/Math.PI;
+  const alpha=1-Math.exp(-2*Math.PI*fc*DT); st.thf+=alpha*(raw-st.thf);
+  const t=st.thf;
+  let state='idle';
+  if(st.estop){st.on=false;state='stop'}
+  else{ if(!st.on&&t>TH_ON)st.on=true; else if(st.on&&t<TH_OFF)st.on=false; state=st.on?'up':(t<-TH_ON?'down':'idle'); }
+  const obj=st.on?Math.max(0,Math.min(400,Math.round(430*gain*Math.sin(t*Math.PI/180)/Math.sin(10*Math.PI/180)))):0;
+  if(st.estop) st.cmd=0; else st.cmd+=Math.max(-10,Math.min(10,obj-st.cmd));
+  const Fg=m*G*Math.sin(th), Fa=st.on&&!st.estop? m*G*Math.sin(t*Math.PI/180)*gain*(st.cmd/(obj||1)) : 0;
+  const tq=Fa*R/2, I=Math.max(0,Fa*V/ETA/12);
+  st.hist.push([raw,t]); if(st.hist.length>300)st.hist.shift();
+  return {slope,th,vx,vz,raw,t,state,Fg,Fa,tq,I,cmd:Math.round(st.cmd)};
+}
+function hex(v){return v.toString(16).toUpperCase().padStart(2,'0')}
+function crc16(a){let c=0;for(const x of a){c^=x<<8;for(let i=0;i<8;i++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c}
+function hex16(v){v=v&0xFFFF;return [(v&0xFF),(v>>8)].map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ')}
+function render(s){
+  $('vx').textContent=fmt(s.vx,3)+' V'; $('vz').textContent=fmt(s.vz,3)+' V';
+  $('raw').textContent=fmt(s.raw)+'°'; $('fil').textContent=fmt(s.t)+'°';
+  $('fg').textContent=fmt(s.Fg,0)+' N'; $('fa').textContent=fmt(s.Fa,0)+' N';
+  $('tq').textContent=fmt(s.tq,2)+' N·m'; $('cur').textContent=fmt(s.I)+' A';
+  const pill=$('pill'), map={idle:['REPOSO','Pendiente bajo el umbral: comando 0, la rueda gira libre.'],up:['ASISTE SUBIDA','Empuje en amperes proporcional a sen(θ), con rampa de 0,10 A por ciclo.'],down:['BAJADA · SIN FRENO','Prototipo 1 no frena con motor en bajada.'],stop:['PARADA','El Arduino manda 0 + Disable: compuertas apagadas, rueda libre. Las placas siguen energizadas; si el Arduino se cuelga sin enviar, cada placa pone el empuje en 0 a los 0,5 s.']};
+  pill.className='pill '+s.state; pill.textContent=map[s.state][0]; $('stateTxt').textContent=map[s.state][1];
+  const ca=st.estop?0:s.cmd, stt=st.estop?64:32;
+  const fr=(id,v)=>{v&=0xFFFF;const b=[0x2F,0,id,v&0xFF,(v>>8)&0xFF,stt];return b.map(hex).join(' ')+' '+hex16(crc16(b))};
+  $('frame').innerHTML=`<em>Bus → ID 0:</em> ${fr(0,ca)}<br><em>Bus → ID 1:</em> ${fr(1,-ca)} <em>(torque ${st.estop?'0 + Disable':fmt(ca/100,2)+' A; la derecha con signo invertido porque va en espejo'})</em>`;
+  const lim=+$('psu').value, a=$('aPsu');
+  if(s.I>lim){a.hidden=false;a.className='alert crit';a.textContent=`La ayuda pide ~${fmt(s.I)} A y la fuente entrega ${lim} A: la fuente entra en límite, el voltaje cae y la placa puede reiniciarse.`}
+  else if(s.I>0.8*lim){a.hidden=false;a.className='alert';a.textContent=`Al ${Math.round(100*s.I/lim)} % del límite de la fuente. Margen escaso.`}
+  else a.hidden=true;
+  $('aRegen').hidden=!(s.slope<-TH_ON && !st.estop);
+  drawScene(s); drawChart();
+}
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,h=+c.getAttribute('height');
+  if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(h*d);c.style.height=h+'px'}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,h]}
+function drawScene(s){
+  const [x,W,H]=fit($('scene')); x.clearRect(0,0,W,H);
+  const ink=css('--ink'),mut=css('--muted'),acc=css('--accent'),crit=css('--crit'),line=css('--line'),pow=css('--pow');
+  const a=-s.th, cx=W/2, cy=H*0.62;
+  x.save(); x.translate(cx,cy); x.rotate(a);
+  x.fillStyle=line; x.fillRect(-W,0,2*W,H); x.strokeStyle=mut; x.lineWidth=2; x.beginPath();x.moveTo(-W,0);x.lineTo(W,0);x.stroke();
+  // silla
+  x.strokeStyle=ink;x.lineWidth=3;x.lineCap='round';
+  x.beginPath();x.arc(-10,-38,38,0,Math.PI*2);x.stroke();
+  x.beginPath();x.arc(52,-12,12,0,Math.PI*2);x.stroke();
+  x.beginPath();x.moveTo(-40,-110);x.lineTo(-30,-55);x.lineTo(40,-55);x.lineTo(52,-24);x.stroke();
+  x.beginPath();x.moveTo(-40,-110);x.lineTo(-62,-112);x.stroke();
+  // módulo hoverboard
+  x.fillStyle=s.state==='stop'?mut:acc; x.beginPath();x.arc(-58,-14,14,0,Math.PI*2);x.fill();
+  x.fillStyle=ink;x.font='11px IBM Plex Mono, monospace';x.fillText('motor',-118,-6);
+  // sensor
+  x.fillStyle=pow;x.fillRect(-6,-66,14,10);
+  // flecha ayuda
+  if(s.Fa>1){const L=Math.min(120,s.Fa*0.9);x.strokeStyle=acc;x.fillStyle=acc;x.lineWidth=4;
+    x.beginPath();x.moveTo(-58,-14);x.lineTo(-58+L,-14);x.stroke();x.beginPath();x.moveTo(-50+L,-14);x.lineTo(-62+L,-22);x.lineTo(-62+L,-6);x.fill();}
+  // flecha cuidador
+  x.strokeStyle=mut;x.fillStyle=mut;x.lineWidth=2;x.beginPath();x.moveTo(-120,-112);x.lineTo(-68,-112);x.stroke();
+  x.beginPath();x.moveTo(-64,-112);x.lineTo(-74,-117);x.lineTo(-74,-107);x.fill();
+  x.font='11px IBM Plex Mono, monospace';x.fillText('cuidador',-130,-120);
+  x.restore();
+  x.fillStyle=ink;x.font='12px IBM Plex Mono, monospace';
+  x.fillText('θ terreno = '+fmt(s.slope)+'°   ('+fmt(Math.tan(s.th)*100)+' %)',12,20);
+  if(s.state==='stop'){x.fillStyle=crit;x.fillText('DISABLE POR SOFTWARE',12,38)}
+}
+function drawChart(){
+  const [x,W,H]=fit($('chart')); x.clearRect(0,0,W,H);
+  const mut=css('--muted'),acc=css('--accent'),line=css('--line'),warn=css('--warn');
+  const pad=34, y=v=>H/2-v*(H/2-14)/12;
+  x.strokeStyle=line;x.lineWidth=1;x.fillStyle=mut;x.font='10px IBM Plex Mono, monospace';
+  [-10,-4,0,4,10].forEach(v=>{x.beginPath();x.moveTo(pad,y(v));x.lineTo(W-6,y(v));x.stroke();x.fillText((v>0?'+':'')+v+'°',2,y(v)+3)});
+  x.strokeStyle=warn;x.setLineDash([4,4]);x.beginPath();x.moveTo(pad,y(TH_ON));x.lineTo(W-6,y(TH_ON));x.stroke();x.setLineDash([]);
+  const h=st.hist,n=300,sx=(W-pad-6)/(n-1);
+  const plot=(k,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();h.forEach((p,i)=>{const X=pad+(n-h.length+i)*sx,Y=y(Math.max(-12,Math.min(12,p[k])));i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()};
+  plot(0,mut,1);plot(1,acc,2.2);
+  x.fillStyle=mut;x.fillText('crudo',W-120,12);x.fillStyle=acc;x.fillText('filtrado',W-70,12);
+  x.fillStyle=warn;x.fillText('umbral',pad+4,y(TH_ON)-4);
+}
+for(let i=0;i<200;i++)step();
+let last=0;function loop(ts){if(ts-last>=DT*1000){last=ts;render(step())}requestAnimationFrame(loop)}
+render(step());requestAnimationFrame(loop);
+})();
+</script>

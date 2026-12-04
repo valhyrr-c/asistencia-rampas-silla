@@ -1,0 +1,314 @@
+<title>Circuito Motor Paso a Paso</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cuaderno de laboratorio. Columna única ~1040px; esquemático en lámina con borde fino, tablas técnicas debajo. Paleta BALIO (verde #009C46 sobre blanco). */
+:root{
+  --bg:#FFFFFF; --panel:#F5F8F6; --ink:#16201B; --muted:#5A6A61; --line:#D5DED8;
+  --accent:#009C46; --accent-2:#007534; --pow:#C2410C; --warn:#B45309; --crit:#B91C1C; --ok:#009C46;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1411; --panel:#151E19; --ink:#E4ECE7; --muted:#97A89E; --line:#2A3830;
+  --accent:#2FC06E; --accent-2:#5AD38E; --pow:#F08A4B; --warn:#F2B04A; --crit:#F87171; --ok:#2FC06E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --panel:#151E19; --ink:#E4ECE7; --muted:#97A89E; --line:#2A3830;
+  --accent:#2FC06E; --accent-2:#5AD38E; --pow:#F08A4B; --warn:#F2B04A; --crit:#F87171; --ok:#2FC06E; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:700}
+h2{font-size:24px;font-weight:600}
+p{margin:0;max-width:72ch}
+code{font-family:var(--f-mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:12px;border-bottom:2px solid var(--accent);padding-bottom:22px}
+.lede{color:var(--muted);font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.sheet{border:1px solid var(--line);border-radius:4px;background:var(--panel);overflow-x:auto}
+.sheet svg{display:block;min-width:860px;width:100%;height:auto}
+svg text{font-family:var(--f-mono);fill:var(--ink)}
+.w{stroke:var(--ink);stroke-width:1.6;fill:none}
+.pw{stroke:var(--pow);stroke-width:3;fill:none}
+.blk{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.blk-a{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+.lbl{font-size:12px}.sm{font-size:10.5px;fill:var(--muted)}.tt{font-size:13px;font-weight:500}
+.dot{fill:var(--ink)}.pdot{fill:var(--pow)}.pin{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th{background:var(--accent);color:#fff;text-align:left;font-weight:500;padding:8px 10px;font-family:var(--f-display);font-size:14px;letter-spacing:.02em}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.m{font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.tag{font-family:var(--f-mono);font-size:11.5px;padding:1px 6px;border-radius:3px;border:1px solid;white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--warn)}
+.note{font-size:13.5px;border-left:3px solid var(--warn);padding:6px 10px;background:var(--panel);max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols>div{min-width:0;display:flex;flex-direction:column;gap:10px}
+ol.check{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:76ch}
+.src{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.src a{color:var(--accent-2)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Prototipo 1 · plan con motor paso a paso</span>
+  <h1>Circuito del motor 57BYGH420-2 con driver paso a paso</h1>
+  <p class="lede">El motor sirve para la demo en banco, con límites claros: da su torque máximo parado y lo pierde al subir la velocidad. Un driver de pasos (DRV8825 o A4988) lo mueve con tres señales del Arduino: STEP, DIR y EN. Sin construir ni medir: cada cifra dice de dónde sale.</p>
+  <div class="meta"><span class="chip">NEMA 23</span><span class="chip">1,8° por paso</span><span class="chip">2 A por fase</span><span class="chip">Arduino Uno</span><span class="chip">DRV8825 o A4988</span></div>
+</header>
+
+<section>
+  <h2>Qué dice la hoja de datos del motor</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Dato</th><th>Valor</th><th>Comentario</th></tr></thead>
+    <tbody>
+      <tr><td>Paso</td><td class="m">1,8° ± 5 %</td><td>200 pasos por vuelta, 2 fases.</td></tr>
+      <tr><td>Corriente</td><td class="m">2,0 A por fase</td><td>El driver debe regularla (chopper), no se alimenta directo.</td></tr>
+      <tr><td>Resistencia</td><td class="m">1,6 Ω ± 10 %</td><td>La hoja imprime 3,2 V, que es 2 A × 1,6 Ω. No es el voltaje de la fuente.</td></tr>
+      <tr><td>Inductancia</td><td class="m">5,5 mH ± 20 %</td><td>Limita lo rápido que sube la corriente a alta velocidad.</td></tr>
+      <tr><td>Torque de retención</td><td class="m">≥ 120 N·cm (1,2 N·m)</td><td>Con el motor parado y 2 A. No es torque en marcha.</td></tr>
+      <tr><td>Torque de detención</td><td class="m">≤ 3,5 N·cm</td><td>Sin corriente, el motor gira casi libre al empujarlo.</td></tr>
+      <tr><td>Inercia del rotor</td><td class="m">280 g·cm²</td><td>La etiqueta dice "rotor torque" pero el texto chino indica inercia.</td></tr>
+      <tr><td>Cables</td><td class="m">negro, verde, rojo, azul</td><td>El texto extraído no conserva los signos + y −. Por colores, negro y verde parecen ser la bobina A; rojo y azul, la B. Se comprueba con multímetro.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">No pude leer de la hoja la curva de torque contra velocidad, el largo del cuerpo, el eje ni el peso. La curva es lo que más falta: dice cuánto torque queda a la velocidad que necesitas. Pídela al vendedor o mírala en el PDF original.</p>
+</section>
+
+<section>
+  <h2>¿Sirve? Veredicto y límites</h2>
+  <p>Sirve para mostrar el sistema en banco, con la rueda en el aire o con poca carga. No creo que empuje una silla con una persona, por estas razones:</p>
+  <div class="cols">
+    <div>
+      <p><strong>El torque baja con la velocidad.</strong> Los 1,2 N·m son a rueda parada. La caída exacta depende de la curva que no tengo. Comparado con la única cifra que encontré del motor del hoverboard (2,5 N·m nominales, de una tienda de repuestos), este motor entrega menos incluso en el mejor caso. Con una reducción de 2:1 o 3:1 por correa o cadena el torque en la rueda se multiplica, pero a menos velocidad. Eso es cálculo mío, sin prueba.</p>
+      <p><strong>Pierde pasos sin avisar.</strong> Si lo sobrecargas, el rotor se desfasa y el Arduino no se entera. No hay realimentación como en un motor DC con medición de corriente.</p>
+    </div>
+    <div>
+      <p><strong>Ventaja: gira libre cuando lo sueltas.</strong> Con EN desactivado y torque de detención de 3,5 N·cm, el cuidador puede empujar la rueda sin pelear con el motor. Es una ventaja frente a un reductor de tornillo sinfín, que tiende a bloquearse.</p>
+      <p><strong>Consumo bajo.</strong> Con 1,5 A por fase el calor del motor ronda 7 W (1,5² × 1,6 Ω × 2 fases, cálculo mío) y desde la fuente saldría del orden de 1 A, no 12 A (estimación, sin medir). En esta primera etapa no hay fusible ni interruptor: la única protección es el límite de corriente de la fuente de laboratorio.</p>
+      <p><strong>Si la fuente llega a 24 V, úsala.</strong> El driver admite 8 a 35 V (A4988) y 8,2 a 45 V (DRV8825). A más voltaje la corriente sube más rápido en las bobinas (5,5 mH) y el motor sostiene mejor el torque a velocidad. Razonamiento mío, sin curva que lo confirme.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Esquemático</h2>
+  <p>Potencia arriba (fuente y condensador, sin fusible ni interruptor), el driver al centro, el Arduino a la izquierda y el motor a la derecha. Todos los símbolos de tierra están unidos entre sí.</p>
+  <div class="sheet" role="img" aria-label="Esquemático: fuente, condensador, driver paso a paso, Arduino y motor con dos bobinas">
+  <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+    <defs><g id="gnd"><path class="w" d="M0,0 V6 M-9,6 H9 M-6,10 H6 M-3,14 H3"/></g></defs>
+
+    <!-- potencia -->
+    <rect class="blk" x="30" y="44" width="110" height="56"/>
+    <text class="tt" x="85" y="66" text-anchor="middle">Fuente</text>
+    <text class="sm" x="85" y="82" text-anchor="middle">12 a 24 V</text>
+    <path class="w" d="M85,100 V114"/><use href="#gnd" x="85" y="114"/>
+    <path class="pw" d="M140,72 H570 V130"/>
+    <text class="sm" x="160" y="62">sin fusible ni interruptor</text>
+    <text class="sm" x="160" y="92">límite de corriente de la fuente: 1 A</text>
+    <circle class="pdot" cx="520" cy="72" r="3.5"/>
+    <path class="pw" d="M520,72 V94"/>
+    <path class="w" d="M506,94 H534 M506,102 H534"/>
+    <path class="w" d="M520,102 V116"/><use href="#gnd" x="520" y="116"/>
+    <text class="lbl" x="544" y="102">C1 100 µF (mín. 47 µF)</text>
+    <text class="sm" x="544" y="62">+12 a 24 V</text>
+
+    <!-- Arduino -->
+    <rect class="blk-a" x="30" y="150" width="230" height="330"/>
+    <text class="tt" x="46" y="172">Arduino Uno</text>
+    <text class="lbl" x="252" y="234" text-anchor="end">D7 → EN</text>
+    <text class="lbl" x="252" y="264" text-anchor="end">D9 → STEP</text>
+    <text class="lbl" x="252" y="294" text-anchor="end">D8 → DIR</text>
+    <text class="lbl" x="252" y="334" text-anchor="end">5 V</text>
+    <text class="lbl" x="252" y="364" text-anchor="end">GND</text>
+    <circle class="pin" cx="260" cy="230" r="4"/><circle class="pin" cx="260" cy="260" r="4"/>
+    <circle class="pin" cx="260" cy="290" r="4"/><circle class="pin" cx="260" cy="330" r="4"/><circle class="pin" cx="260" cy="360" r="4"/>
+    <text class="sm" x="46" y="396">Pendiente y mando</text>
+    <text class="lbl" x="46" y="414">A0 ← ADXL335 X</text>
+    <text class="lbl" x="46" y="432">A2 ← ADXL335 Z</text>
+    <text class="lbl" x="46" y="450">D12 ← STOP (NC a GND)</text>
+    <text class="lbl" x="46" y="468">D13 → LED</text>
+
+    <!-- señales Arduino → driver -->
+    <path class="w" d="M264,230 H520"/>
+    <circle class="dot" cx="440" cy="230" r="3"/>
+    <path class="w" d="M440,230 V200"/>
+    <rect class="blk" x="434" y="172" width="12" height="28"/>
+    <path class="w" d="M440,172 V158"/>
+    <text class="sm" x="428" y="152">+5 V</text>
+    <text class="sm" x="380" y="190">R1 10 kΩ</text>
+    <circle class="dot" cx="440" cy="158" r="3"/>
+    <path class="w" d="M440,158 H480 V206 H520"/>
+    <path class="w" d="M264,260 H520"/>
+    <path class="w" d="M264,290 H520"/>
+    <path class="w" d="M264,330 H480"/>
+    <circle class="dot" cx="480" cy="330" r="3"/>
+    <path class="w" d="M480,330 V380 H520"/>
+    <path class="w" d="M264,360 H300"/><use href="#gnd" x="300" y="360"/>
+
+    <!-- driver -->
+    <rect class="blk-a" x="520" y="130" width="180" height="300"/>
+    <text class="tt" x="610" y="152" text-anchor="middle">A4988</text>
+    <text class="sm" x="574" y="168">VMOT</text>
+    <circle class="pdot" cx="570" cy="130" r="3.5"/>
+    <path class="w" d="M520,180 H500"/><use href="#gnd" x="500" y="180"/>
+    <text class="lbl" x="528" y="184">GND</text>
+    <text class="lbl" x="528" y="210">VDD</text>
+    <text class="lbl" x="528" y="234">ENABLE</text>
+    <text class="lbl" x="528" y="264">STEP</text>
+    <text class="lbl" x="528" y="294">DIR</text>
+    <text class="lbl" x="528" y="334">RESET = SLEEP</text>
+    <path class="w" d="M520,326 H510 V340 H520"/>
+    <path class="w" d="M520,360 H500"/><use href="#gnd" x="500" y="360"/>
+    <text class="lbl" x="528" y="364">MS1</text>
+    <text class="lbl" x="528" y="384">MS2</text>
+    <path class="w" d="M520,400 H500"/><use href="#gnd" x="500" y="400"/>
+    <text class="lbl" x="528" y="404">MS3</text>
+    <text class="sm" x="610" y="424" text-anchor="middle">1/4 de micropaso (MS2 alto)</text>
+
+    <!-- salidas -->
+    <text class="lbl" x="692" y="234" text-anchor="end">1A</text>
+    <text class="lbl" x="692" y="264" text-anchor="end">1B</text>
+    <text class="lbl" x="692" y="324" text-anchor="end">2A</text>
+    <text class="lbl" x="692" y="354" text-anchor="end">2B</text>
+    <path class="w" d="M700,230 H860"/><path class="w" d="M700,260 H860"/>
+    <path class="w" d="M700,320 H860"/><path class="w" d="M700,350 H860"/>
+    <text class="sm" x="770" y="224" text-anchor="middle">negro</text>
+    <text class="sm" x="770" y="254" text-anchor="middle">verde</text>
+    <text class="sm" x="770" y="314" text-anchor="middle">rojo</text>
+    <text class="sm" x="770" y="344" text-anchor="middle">azul</text>
+
+    <!-- motor -->
+    <rect class="blk-a" x="830" y="170" width="160" height="230"/>
+    <text class="tt" x="910" y="192" text-anchor="middle">Motor 57BYGH420-2</text>
+    <text class="sm" x="910" y="208" text-anchor="middle">NEMA 23 · 2 A por fase</text>
+    <rect class="blk" x="860" y="218" width="110" height="54"/>
+    <text class="lbl" x="915" y="241" text-anchor="middle">Bobina A</text>
+    <text class="sm" x="915" y="257" text-anchor="middle">1,6 Ω · 5,5 mH</text>
+    <rect class="blk" x="860" y="308" width="110" height="54"/>
+    <text class="lbl" x="915" y="331" text-anchor="middle">Bobina B</text>
+    <text class="sm" x="915" y="347" text-anchor="middle">1,6 Ω · 5,5 mH</text>
+    <text class="sm" x="910" y="384" text-anchor="middle">cada bobina =</text>
+    <text class="sm" x="910" y="396" text-anchor="middle">un par de cables</text>
+    <text class="sm" x="540" y="458">Pares de salida: 1A-1B y 2A-2B (una bobina cada par).</text>
+    <text class="sm" x="540" y="474">Disipador obligatorio en el driver.</text>
+  </svg>
+  </div>
+  <div class="legend"><span><i style="border-color:var(--pow)"></i>potencia</span><span><i style="border-color:var(--ink);border-top-width:2px"></i>señal</span></div>
+  <p class="note">En el A4988 hay que alimentar además su pin VDD con 5 V del Arduino. RESET y SLEEP van unidos entre sí con un puente, igual que en el diagrama mínimo de Pololu, y no a 5 V: así el módulo queda habilitado.</p>
+</section>
+
+<section>
+  <h2>Conexión pin por pin del A4988</h2>
+  <p>El módulo tiene dos filas de 8 pines. En la mayoría de los módulos (formato Pololu) una fila trae ENABLE, MS1, MS2, MS3, RESET, SLEEP, STEP y DIR, y la otra VMOT, GND, 2B, 2A, 1A, 1B, VDD y GND. Lee la serigrafía de tu placa antes de conectar: si difiere, manda una foto.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Pin del A4988</th><th>Se conecta a</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr><td class="m">VMOT</td><td>+ de la fuente, directo</td><td>Con C1 de 100 µF entre VMOT y GND, pegado al módulo (Pololu pide al menos 47 µF). El electrolítico tiene polaridad: la franja va al GND.</td></tr>
+      <tr><td class="m">GND (junto a VMOT)</td><td>− de la fuente</td><td>También al borne negativo de C1.</td></tr>
+      <tr><td class="m">1A y 1B</td><td>Un par de cables del motor (por ejemplo negro y verde)</td><td>Los pares se confirman con el multímetro, ver abajo.</td></tr>
+      <tr><td class="m">2A y 2B</td><td>El otro par (rojo y azul)</td><td>Nunca conectar ni desconectar el motor con el módulo energizado (Pololu).</td></tr>
+      <tr><td class="m">VDD</td><td>5 V del Arduino</td><td>Alimenta la lógica del módulo.</td></tr>
+      <tr><td class="m">GND (junto a VDD)</td><td>GND del Arduino</td><td>Y unido al − de la fuente: tierra común.</td></tr>
+      <tr><td class="m">ENABLE</td><td>D7, y una resistencia R1 de 10 kΩ a 5 V</td><td>R1 mantiene el motor deshabilitado mientras el Arduino arranca o se reinicia, porque sus pines quedan flotando. Como el equipo queda siempre encendido, esto importa. Activo en bajo (ENABLE en bajo = habilitado): el diagrama de Pololu lo dibuja con una raya encima. Se confirma en la prueba de ENABLE.</td></tr>
+      <tr><td class="m">MS1</td><td>Sin conectar</td><td>Tiene resistencia interna a tierra (Pololu).</td></tr>
+      <tr><td class="m">MS2</td><td>5 V</td><td>Con MS1 y MS3 en bajo, MS2 en alto = 1/4 de micropaso (Pololu).</td></tr>
+      <tr><td class="m">MS3</td><td>Sin conectar</td><td>Tiene resistencia interna a tierra (Pololu).</td></tr>
+      <tr><td class="m">RESET</td><td>Puente a SLEEP</td><td>Pololu: RESET queda flotando, hay que unirlo a SLEEP para habilitar el módulo.</td></tr>
+      <tr><td class="m">SLEEP</td><td>Puente a RESET</td><td>El diagrama de Pololu solo trae este puente. Si el motor no responde, une también ese punto a 5 V.</td></tr>
+      <tr><td class="m">STEP</td><td>D9</td><td>Cada pulso es un micropaso. No dejar flotando.</td></tr>
+      <tr><td class="m">DIR</td><td>D8</td><td>Sentido de giro. No dejar flotando.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Para el ajuste de VREF mira la resistencia de sensado del módulo: la fórmula es VREF = 8 × I × Rs (Pololu). Con Rs = 0,068 Ω (R068) son 0,54 V para 1 A y 0,82 V para 1,5 A. Con 0,050 Ω (R050) son 0,40 V y 0,60 V. Con 0,100 Ω (R100, común en clones) son 0,80 V y 1,2 V. Parte en 1 A y sube a 1,5 A solo con disipador pegado al chip.</p>
+</section>
+
+<section>
+  <h2>Conexiones y pines</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Pin Arduino</th><th>Va a</th><th>Notas</th></tr></thead>
+    <tbody>
+      <tr><td class="m">D9</td><td>STEP</td><td>Salida del Timer1: permite generar los pulsos de paso por hardware. Cada pulso es un micropaso. El DRV8825 exige pulsos de al menos 1,9 µs en alto y en bajo (Pololu).</td></tr>
+      <tr><td class="m">D8</td><td>DIR</td><td>Sentido de giro. No dejar flotando (Pololu).</td></tr>
+      <tr><td class="m">D7</td><td>ENABLE</td><td>Con el motor libre, ENABLE desactiva las salidas. En el DRV8825, Pololu dice que ENBL tiene una resistencia a tierra y por defecto está habilitado, o sea que se habilita en bajo. En el A4988, el diagrama de Pololu dibuja ENABLE con una raya encima (señal negada, activa en bajo). Igual se confirma en la prueba 4.</td></tr>
+      <tr><td class="m">5 V</td><td>VDD y MS2</td><td>VDD alimenta la lógica del módulo. MS2 fija el micropaso en 1/4.</td></tr>
+      <tr><td class="m">GND</td><td>GND del driver</td><td>Tierra común con la fuente del motor.</td></tr>
+      <tr><td class="m">A0, A2</td><td>ADXL335 X, Z</td><td>Igual que el diseño anterior, con AREF a 3,3 V.</td></tr>
+      <tr><td class="m">D12, D13</td><td>STOP, LED</td><td>Pulsador de parada por software y LED de estado.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Pololu advierte que conectar o desconectar el motor con el driver energizado puede destruir el driver. Apaga siempre antes de tocar los cables del motor.</p>
+</section>
+
+<section>
+  <h2>Ajuste de corriente</h2>
+  <p>El driver limita la corriente con un potenciómetro: se mide el voltaje de referencia (VREF) con multímetro y se gira hasta el valor. Hay que hacerlo antes de conectar el motor. El motor es de 2 A, pero según Pololu los drivers sin disipador y aire solo dan unos 1,5 A (DRV8825) o 1 A (A4988); con buena refrigeración llegan a 2,2 A y 2 A. Por eso parto en 1,5 A. Con menos corriente baja también el torque (supuesto mío: más o menos proporcional).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Driver</th><th>Fórmula (Pololu)</th><th>1,5 A</th><th>2,0 A (con disipador y aire)</th></tr></thead>
+    <tbody>
+      <tr><td>DRV8825</td><td class="m">VREF = I ÷ 2 (resistencias de 0,100 Ω)</td><td class="m">0,75 V</td><td class="m">1,0 V</td></tr>
+      <tr><td>A4988</td><td class="m">VREF = 8 × I × 0,068 Ω (placas desde 2017; las anteriores usan 0,050 Ω)</td><td class="m">0,82 V</td><td class="m">1,09 V</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Presupuesto de pulsos</h2>
+  <p>El motor da 200 pasos por vuelta. Los pulsos por segundo que debe generar el Arduino son revoluciones por minuto ÷ 60 × 200 × micropaso. Ejemplos con 1/4 de micropaso, con una rueda de 160 rpm (5 km/h con una rueda de 6,5", como en la estimación anterior):</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Transmisión</th><th>rpm del motor</th><th>Pulsos por segundo con 1/4</th></tr></thead>
+    <tbody>
+      <tr><td>Directo a la rueda (1:1)</td><td class="m">160</td><td class="m">≈ 2 100</td></tr>
+      <tr><td>Reducción 3:1</td><td class="m">480</td><td class="m">≈ 6 400</td></tr>
+    </tbody>
+  </table></div>
+  <p>Son cálculos míos. Las bibliotecas de pasos por software en el Uno suelen quedar cortas sobre algunos kHz, aunque no lo verifiqué; por eso STEP va en D9, que es salida del Timer1. Si prefieres lo más simple, usa paso completo o medio paso (M0 y M1 según la tabla de Pololu: paso completo = todo en bajo, medio paso = solo M0 en alto en el DRV8825 y solo MS1 en alto en el A4988).</p>
+</section>
+
+<section>
+  <h2>Antes de energizar</h2>
+  <ol class="check">
+    <li><strong>Mide las bobinas con el motor desconectado.</strong> Entre los dos cables de un mismo par debes leer unos 1,6 Ω (rango de la hoja: 1,44 a 1,76 Ω). Entre pares distintos, nada. Así confirmas qué par es la bobina A y cuál la B.</li>
+    <li><strong>Driver sin motor.</strong> Fuente en 12 V con el límite de corriente en 1 A: sin fusible, ese límite es tu protección. Mide VREF en el potenciómetro y ajústalo al valor de la tabla.</li>
+    <li><strong>Apaga la fuente, conecta el motor y vuelve a encender.</strong> Si zumba pero no gira, o gira sacudiéndose, revisa los pares: lo normal es que cada bobina vaya a un par de pines vecinos del driver. Para invertir el giro basta cambiar la dirección en el sketch (o intercambiar los dos cables de una sola bobina, con todo apagado).</li>
+    <li><strong>Prueba de ENABLE.</strong> Con el motor quieto y energizado, el eje debe costar girarlo a mano. Desactiva ENABLE y debe girar casi libre. Si ocurre al revés, la lógica está invertida en tu módulo.</li>
+    <li><strong>Gira sin carga a baja velocidad,</strong> sube de a poco y fíjate cuándo se detiene o vibra: esa es tu velocidad útil real, y la curva de torque que no tengo.</li>
+    <li><strong>Con la reducción puesta y la rueda en el aire,</strong> sin nadie sentado en la silla.</li>
+    <li><strong>Comprueba la parada.</strong> Con el motor girando, el pulsador STOP (D12) debe desactivar ENABLE. Sin relé ni interruptor, la parada es solo por software y apagar todo significa bajar o desconectar la fuente: si el Arduino o el sketch fallan, nada corta la potencia. Antes de cualquier prueba con una persona hace falta un corte por hardware y un fusible.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Puntos abiertos</h2>
+  <div class="cols">
+    <div>
+      <p><strong>Curva de torque y datos mecánicos.</strong> No pude leer de la hoja la curva, el largo ni el eje del motor. Con la curva puedo decirte si 160 rpm en la rueda es alcanzable.</p>
+      <p><strong>Torque para la silla.</strong> Mi estimación anterior, con supuestos míos (100 kg, rampa de 8 %), pedía unos 4 N·m por rueda de 6,5". Este motor entrega 1,2 N·m parado. Para la demo en banco alcanza, para empujar la silla con una persona no.</p>
+    </div>
+    <div>
+      <p><strong>Micropaso.</strong> Con MS1, MS2 y MS3 sin conectar el motor trabaja a paso completo, como en el diagrama de Pololu. Si lo dejas así, en el sketch de prueba cambia MICROPASO a 1.</p>
+      <p><strong>Disponibilidad local.</strong> No sé si el DRV8825 o el A4988 se consiguen en Chile ni a qué precio.</p>
+      <p><strong>Empuje con el motor energizado.</strong> Si el cuidador empuja más rápido que el motor, el motor genera tensión y la devuelve al bus. Una fuente de banco no la absorbe. Con una batería en paralelo se evita.</p>
+    </div>
+  </div>
+</section>
+
+<section class="src">
+  <h3 style="color:var(--ink)">Fuentes</h3>
+  <span>Wantai, <a href="https://www.mouser.com/datasheet/2/813/57BYGH420_2-2488166.pdf" target="_blank" rel="noopener">57BYGH420-2 datasheet</a> (lectura de texto del PDF, los diagramas no se leyeron).</span>
+  <span>Pololu, <a href="https://www.pololu.com/product/1182" target="_blank" rel="noopener">A4988 stepper motor driver carrier</a>: tensión, corriente, fórmula de VREF, micropasos, condensador de 47 µF y advertencia sobre el motor.</span>
+  <span>Pololu, <a href="https://www.pololu.com/product/2133" target="_blank" rel="noopener">DRV8825 stepper motor driver carrier</a>: tensión, corriente, VREF, ENBL, micropasos, pulso mínimo de 1,9 µs.</span>
+  <span>Monster Scooter Parts, <a href="https://monsterscooterparts.com/products/6-5-hub-motor-hoverboards" target="_blank" rel="noopener">hub motor 6,5" (150 W, 2,5 N·m nominales)</a>: cifra de una tienda de repuestos, no de una hoja de datos.</span>
+</section>
+</div>
